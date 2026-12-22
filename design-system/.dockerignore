@@ -1,0 +1,5 @@
+*
+!index.html
+!nginx.conf
+!dist/
+!css/

@@ -1,0 +1,4 @@
+secrets/*.env
+!secrets/example.env
+charts/*/charts/
+charts/design-mock/site/

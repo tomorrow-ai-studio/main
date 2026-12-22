@@ -1,0 +1,17 @@
+# Bí mật - KHÔNG commit
+infra/rancher.md
+infra/local.yaml
+*.kubeconfig
+kubeconfig*
+*.env
+!**/example.env
+
+# Build / dependency
+node_modules/
+infra/helm/charts/*/charts/
+infra/helm/charts/design-mock/site/
+
+# OS / editor
+.DS_Store
+.idea/
+.vscode/

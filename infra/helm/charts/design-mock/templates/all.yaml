@@ -1,0 +1,113 @@
+{{- $name := .Release.Name }}
+{{- $labels := dict "app.kubernetes.io/name" "design-mock" "app.kubernetes.io/instance" .Release.Name "app.kubernetes.io/part-of" "ai-video-studio" }}
+{{- $cm := eq .Values.mode "configmap" }}
+{{- if $cm }}
+{{- $site := .Files.Glob "site/**" }}
+{{- if not (.Files.Get "site/index.html") }}
+{{- fail "mode=configmap nhưng charts/design-mock/site/ trống - chạy scripts/deploy-mock.sh (nó copy design-system vào đó)" }}
+{{- end }}
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ $name }}-site
+  labels: {{- toYaml $labels | nindent 4 }}
+data:
+  index.html: {{ .Files.Get "site/index.html" | quote }}
+  tokens.css: {{ .Files.Get "site/dist/tokens.css" | quote }}
+  components.css: {{ .Files.Get "site/css/components.css" | quote }}
+  default.conf: {{ .Files.Get "site/nginx.conf" | quote }}
+---
+{{- end }}
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ $name }}
+  labels: {{- toYaml $labels | nindent 4 }}
+spec:
+  replicas: {{ .Values.replicas }}
+  selector:
+    matchLabels: {{- toYaml $labels | nindent 6 }}
+  template:
+    metadata:
+      labels: {{- toYaml $labels | nindent 8 }}
+      {{- if $cm }}
+      annotations:
+        checksum/site: {{ (.Files.Glob "site/**").AsConfig | sha256sum }}
+      {{- end }}
+    spec:
+      automountServiceAccountToken: false
+      securityContext: { runAsNonRoot: true, runAsUser: 101, runAsGroup: 101 }
+      {{- with .Values.imagePullSecrets }}
+      imagePullSecrets: {{- toYaml . | nindent 8 }}
+      {{- end }}
+      containers:
+        - name: web
+          image: {{ if $cm }}{{ .Values.baseImage }}{{ else }}{{ .Values.image.repository }}:{{ .Values.image.tag }}{{ end }}
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          ports: [{ name: http, containerPort: 8080 }]
+          readinessProbe: { httpGet: { path: /healthz, port: http }, periodSeconds: 10 }
+          livenessProbe: { httpGet: { path: /healthz, port: http }, periodSeconds: 30 }
+          securityContext: { allowPrivilegeEscalation: false, readOnlyRootFilesystem: true, capabilities: { drop: [ALL] } }
+          resources: {{- toYaml .Values.resources | nindent 12 }}
+          volumeMounts:
+            - { name: tmp, mountPath: /tmp }
+            {{- if $cm }}
+            - { name: site, mountPath: /usr/share/nginx/html/index.html, subPath: index.html }
+            - { name: site, mountPath: /usr/share/nginx/html/dist/tokens.css, subPath: tokens.css }
+            - { name: site, mountPath: /usr/share/nginx/html/css/components.css, subPath: components.css }
+            - { name: site, mountPath: /etc/nginx/conf.d/default.conf, subPath: default.conf }
+            {{- end }}
+      volumes:
+        - { name: tmp, emptyDir: {} }
+        {{- if $cm }}
+        - { name: site, configMap: { name: {{ $name }}-site } }
+        {{- end }}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ $name }}
+  labels: {{- toYaml $labels | nindent 4 }}
+spec:
+  selector: {{- toYaml $labels | nindent 4 }}
+  ports: [{ name: http, port: 80, targetPort: http }]
+{{- if .Values.ingress.enabled }}
+{{- $i := .Values.ingress }}
+{{- if $i.basicAuth.enabled }}
+---
+apiVersion: traefik.io/v1alpha1
+kind: Middleware
+metadata:
+  name: {{ $name }}-auth
+  labels: {{- toYaml $labels | nindent 4 }}
+spec:
+  basicAuth:
+    secret: {{ $i.basicAuth.secret }}
+{{- end }}
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: {{ $name }}
+  labels: {{- toYaml $labels | nindent 4 }}
+  annotations:
+    {{- if and $i.tls.enabled $i.tls.clusterIssuer }}
+    cert-manager.io/cluster-issuer: {{ $i.tls.clusterIssuer }}
+    {{- end }}
+    {{- if $i.basicAuth.enabled }}
+    traefik.ingress.kubernetes.io/router.middlewares: {{ .Release.Namespace }}-{{ $name }}-auth@kubernetescrd
+    {{- end }}
+    {{- with $i.annotations }}{{ toYaml . | nindent 4 }}{{ end }}
+spec:
+  ingressClassName: {{ $i.className }}
+  {{- if $i.tls.enabled }}
+  tls: [{ hosts: [{{ $i.host | quote }}], secretName: {{ $i.tls.secretName }} }]
+  {{- end }}
+  rules:
+    - host: {{ $i.host | quote }}
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend: { service: { name: {{ $name }}, port: { number: 80 } } }
+{{- end }}

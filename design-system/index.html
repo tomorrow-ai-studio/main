@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Studio design system</title>
+<meta name="claude:search" content="Design system for an AI video production studio app: color tokens for light and dark themes, pipeline step colors, type scale, spacing and radius, and live components such as a pipeline stepper, approval gate, model picker, shot cards and status badges. It opens on a sample studio screen with a dark editing-suite look and a red REC accent, then lists every token and component. Also known as a UI kit, style guide or component library.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="dist/tokens.css">
+<link rel="stylesheet" href="css/components.css">
+<style>
+html{scroll-padding-top:72px}
+body{margin:0;overflow-x:clip}
+.band{padding-block:clamp(28px,4vw,64px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto;display:grid;gap:24px}
+.hero{background:var(--ds-viewer);color:#f2f2ef;padding-bottom:0}
+.hero .ds-display{color:#fff}
+.hero p{color:#b9b9b3;max-width:62ch;margin:0}
+.lede{display:flex;flex-wrap:wrap;gap:16px 40px;align-items:end;justify-content:space-between}
+.facts{display:flex;flex-wrap:wrap;gap:8px 28px;font-size:14px;color:#b9b9b3}
+.facts b{display:block;font-size:24px;color:#fff;font-family:var(--ds-font-mono)}
+/* app mock */
+.app{display:grid;grid-template-columns:220px minmax(0,1fr) 320px;border-radius:14px 14px 0 0;overflow:hidden;border:1px solid var(--ds-border);border-bottom:0;box-shadow:0 -20px 60px rgb(255 77 61 / .12);min-height:560px}
+.side{background:var(--ds-surface);border-right:1px solid var(--ds-border);padding:16px 12px;display:grid;gap:4px;align-content:start}
+.brand{display:flex;gap:8px;align-items:center;font-weight:700;padding:4px 8px 14px}
+.brand i{width:22px;height:22px;border-radius:6px;background:var(--ds-step-output);display:grid;place-items:center}
+.brand i::after{content:"";width:7px;height:7px;border-radius:50%;background:#fff}
+.side a{display:flex;justify-content:space-between;gap:8px;align-items:center;padding:8px;border-radius:6px;color:var(--ds-text);text-decoration:none;font-size:14px}
+.side a[aria-current]{background:var(--ds-surface-2);font-weight:600}
+.side small{color:var(--ds-text-subtle);font-size:13px;padding:14px 8px 4px}
+.main{background:var(--ds-bg);padding:20px;display:grid;gap:16px;align-content:start}
+.phead{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:start}
+.phead .ds-h2{margin-bottom:4px}
+.shots{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.aside{background:var(--ds-surface);border-left:1px solid var(--ds-border);padding:16px;display:grid;gap:12px;align-content:start}
+.aside h3{font-size:14px;margin:0}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+/* catalog */
+.sec h2{font-size:clamp(26px,3vw,36px);line-height:1.1;margin:0}
+.sec>.wrap>p{margin:0;color:var(--ds-text-muted);max-width:70ch}
+.duo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.pane{background:var(--ds-bg);color:var(--ds-text);border:1px solid var(--ds-border);border-radius:14px;padding:16px;display:grid;gap:10px}
+.pane>header{font-size:13px;color:var(--ds-text-muted);font-weight:600}
+.sw{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.sw div{border:1px solid var(--ds-border);border-radius:10px;overflow:hidden;background:var(--ds-surface);font-size:13px}
+.sw span{display:block;height:44px}
+.sw p{margin:0;padding:6px 8px;display:grid}
+.sw code{font-size:12px;color:var(--ds-text-muted)}
+.steps{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:8px}
+.steps div{display:flex;gap:10px;align-items:center;padding:10px;border:1px solid var(--ds-border);border-radius:10px;background:var(--ds-surface);font-size:14px}
+.steps i{width:28px;height:28px;border-radius:6px;flex:none}
+.steps code{display:block;font-size:12px;color:var(--ds-text-muted)}
+.type>div{display:grid;grid-template-columns:120px minmax(0,1fr);gap:16px;align-items:baseline;padding:12px 0;border-bottom:1px solid var(--ds-border)}
+.type code{font-size:12px;color:var(--ds-text-muted)}
+.scale{display:grid;gap:6px}
+.scale div{display:grid;grid-template-columns:64px 52px minmax(0,1fr);gap:12px;align-items:center;font-size:13px}
+.scale span{height:12px;background:var(--ds-accent);border-radius:2px}
+.radii{display:flex;flex-wrap:wrap;gap:12px}
+.radii div{width:88px;height:64px;background:var(--ds-surface);border:1px solid var(--ds-border-strong);display:grid;place-items:center;font-size:12px;color:var(--ds-text-muted)}
+.cat{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:16px}
+.cat>section{background:var(--ds-surface);border:1px solid var(--ds-border);border-radius:14px;padding:16px;display:grid;gap:12px;align-content:start}
+.cat h3{margin:0;font-size:15px}
+.cat h3 code{font-size:12px;color:var(--ds-text-muted);font-weight:500;margin-inline-start:6px}
+pre{overflow-x:auto;margin:0;padding:16px;border-radius:10px;background:var(--ds-viewer);color:#e8e8e3;font:13px/1.6 var(--ds-font-mono)}
+footer.band{border-top:1px solid var(--ds-border);color:var(--ds-text-muted);font-size:14px}
+@media(max-width:1080px){.app{grid-template-columns:minmax(0,1fr) 280px}.side{display:none}}
+@media(max-width:820px){.app{grid-template-columns:minmax(0,1fr)}.aside{border-left:0;border-top:1px solid var(--ds-border)}.shots{grid-template-columns:repeat(2,minmax(0,1fr))}.duo{grid-template-columns:minmax(0,1fr)}.type>div{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body class="ds-root">
+
+<header class="band hero">
+  <div class="wrap">
+    <div class="lede">
+      <div style="display:grid;gap:14px">
+        <span class="ds-rec">REC · v0.1</span>
+        <h1 class="ds-display">Studio design system</h1>
+        <p>Giao diện phòng dựng cho pipeline video AI: nền graphite, khung hình luôn tối, một màu đỏ đèn REC cho hành động chính, và mỗi bước sản xuất một màu track riêng.</p>
+      </div>
+      <div class="facts">
+        <div><b>2</b>theme sáng · tối</div>
+        <div><b>9</b>màu bước pipeline</div>
+        <div><b>6</b>trạng thái workflow</div>
+        <div><b>34/34</b>cặp màu đạt WCAG</div>
+      </div>
+    </div>
+
+    <!-- Màn hình mẫu: chỉ dùng class ds-* -->
+    <div class="app" data-theme="dark" aria-label="Màn hình mẫu của Studio">
+      <nav class="side">
+        <div class="brand"><i></i>Studio</div>
+        <small>Dự án</small>
+        <a href="#" aria-current="page">Mèo cam đi chợ Tết <span class="ds-badge" data-status="awaiting">1</span></a>
+        <a href="#">5 mẹo nấu phở <span class="ds-rec"></span></a>
+        <a href="#">Lịch sử đồng hồ</a>
+        <a href="#">Review tai nghe</a>
+        <small>Hàng chờ ý tưởng</small>
+        <a href="#">Chờ duyệt <span class="ds-caption">12</span></a>
+        <a href="#">Đã loại <span class="ds-caption">48</span></a>
+      </nav>
+
+      <div class="main">
+        <div class="phead">
+          <div>
+            <h2 class="ds-h2">Mèo cam đi chợ Tết</h2>
+            <div class="ds-card__meta"><span class="ds-mono">prj_0142</span><span>9:16 · 45 giây</span><span>TikTok, Shorts</span></div>
+          </div>
+          <div class="row"><span class="ds-mono ds-caption">$4.82 / $20</span><button class="ds-btn ds-btn--secondary ds-btn--sm">Cấu hình</button></div>
+        </div>
+
+        <ol class="ds-pipeline" id="pipe"></ol>
+
+        <section class="ds-gate">
+          <div class="ds-gate__head"><span>Phân cảnh đang chờ duyệt · 8 shot</span><span class="ds-mono">openai/gpt-5 · $0.14</span></div>
+          <div class="ds-gate__body">
+            <div class="shots" id="shots"></div>
+            <div class="ds-field">
+              <label class="ds-label" for="fb">Góp ý để chạy lại</label>
+              <textarea class="ds-textarea" id="fb" rows="2" placeholder="Ví dụ: shot 3 cần góc máy thấp hơn, thêm đèn lồng đỏ"></textarea>
+            </div>
+          </div>
+          <div class="ds-gate__actions">
+            <button class="ds-btn ds-btn--approve">Duyệt</button>
+            <button class="ds-btn ds-btn--secondary">Sửa rồi duyệt</button>
+            <button class="ds-btn ds-btn--ghost">Chạy lại với góp ý</button>
+            <span class="ds-spacer"></span>
+            <button class="ds-btn ds-btn--danger">Huỷ project</button>
+          </div>
+        </section>
+      </div>
+
+      <aside class="aside">
+        <h3>Model cho bước tiếp theo</h3>
+        <div class="ds-segmented" role="group" aria-label="Chế độ"><button aria-pressed="true">Cần duyệt</button><button aria-pressed="false">Tự động</button></div>
+        <div id="models" role="radiogroup" aria-label="Model" style="display:grid;gap:8px"></div>
+        <hr class="ds-divider">
+        <h3>Đang render</h3>
+        <div style="display:grid;gap:6px">
+          <div class="row" style="justify-content:space-between"><span class="ds-body-sm">5 mẹo nấu phở · shot 6</span><span class="ds-timecode">00:00:21:14</span></div>
+          <div class="ds-progress"><span style="--value:62%"></span></div>
+          <span class="ds-caption">kling · take 2 · còn khoảng 40 giây</span>
+        </div>
+      </aside>
+    </div>
+  </div>
+</header>
+
+<section class="band sec" id="color">
+  <div class="wrap">
+    <h2>Màu theo vai trò, không theo sắc</h2>
+    <p>Code chỉ dùng token ngữ nghĩa (<code>--ds-surface</code>, <code>--ds-accent</code>…). Mỗi token có giá trị riêng cho theme sáng và tối; khung xem video (<code>--ds-viewer</code>) luôn tối để đánh giá màu cảnh quay chính xác.</p>
+    <div class="duo">
+      <div class="pane" data-theme="light"><header>Sáng</header><div class="sw" data-sw></div></div>
+      <div class="pane" data-theme="dark"><header>Tối</header><div class="sw" data-sw></div></div>
+    </div>
+    <h3 class="ds-h3">Trạng thái workflow</h3>
+    <div class="duo">
+      <div class="pane" data-theme="light"><div class="row" data-status-row></div></div>
+      <div class="pane" data-theme="dark"><div class="row" data-status-row></div></div>
+    </div>
+    <h3 class="ds-h3">Màu track của từng bước</h3>
+    <p class="ds-muted" style="margin:0">Chỉ dùng cho chấm, vạch và viền trái để nhận ra bước ở mọi nơi; không đặt chữ lên các màu này.</p>
+    <div class="steps" id="steps"></div>
+  </div>
+</section>
+
+<section class="band sec" id="type" style="background:var(--ds-surface)">
+  <div class="wrap">
+    <h2>Be Vietnam Pro cho chữ, JetBrains Mono cho số</h2>
+    <p>Be Vietnam Pro được thiết kế cho dấu tiếng Việt nên dấu chồng không bị cắt ở line-height chặt. Mono chỉ dùng cho timecode, chi phí, ID và prompt.</p>
+    <div class="type">
+      <div><code>display · 52</code><span class="ds-display">Duyệt kịch bản</span></div>
+      <div><code>h1 · 32</code><span class="ds-h1">Nhân vật & bối cảnh</span></div>
+      <div><code>h2 · 24</code><span class="ds-h2">Phân cảnh đang chờ duyệt</span></div>
+      <div><code>h3 · 18</code><span class="ds-h3">Model cho bước tiếp theo</span></div>
+      <div><code>body · 16</code><span>Ống kính từ từ đẩy vào gương mặt con mèo, ánh đèn lồng đỏ phản chiếu trong mắt.</span></div>
+      <div><code>caption · 13</code><span class="ds-caption">Tạo lúc 14:32 · 3 phiên bản</span></div>
+      <div><code>mono · 13</code><span class="ds-timecode">00:00:12:08 · $0.0042 · prj_0142</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="band sec" id="space">
+  <div class="wrap">
+    <h2>Lưới 4px, góc bo vừa phải</h2>
+    <div class="duo">
+      <div class="scale" id="scale"></div>
+      <div style="display:grid;gap:16px;align-content:start">
+        <div class="radii" id="radii"></div>
+        <div class="row"><div class="pane" style="box-shadow:var(--ds-shadow-sm)">shadow-sm</div><div class="pane" style="box-shadow:var(--ds-shadow-md)">shadow-md</div><div class="pane" style="box-shadow:var(--ds-shadow-lg)">shadow-lg</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band sec" id="components" style="background:var(--ds-surface-2)">
+  <div class="wrap">
+    <h2>Components</h2>
+    <p>HTML thuần + class <code>ds-*</code>; trạng thái qua <code>data-status</code>, <code>data-state</code>, <code>data-step</code> và thuộc tính ARIA. Bản React sẽ bọc đúng các class này.</p>
+    <div class="cat">
+      <section><h3>Button<code>.ds-btn</code></h3>
+        <div class="row"><button class="ds-btn ds-btn--primary">Tạo project</button><button class="ds-btn ds-btn--secondary">Xem trước</button><button class="ds-btn ds-btn--ghost">Bỏ qua</button></div>
+        <div class="row"><button class="ds-btn ds-btn--approve">Duyệt</button><button class="ds-btn ds-btn--danger">Xoá take</button><button class="ds-btn ds-btn--primary" disabled>Đang xuất…</button></div>
+        <div class="row"><button class="ds-btn ds-btn--primary ds-btn--sm">Nhỏ</button><button class="ds-btn ds-btn--primary ds-btn--lg">Lớn</button><button class="ds-btn ds-btn--secondary ds-btn--icon" aria-label="Phát"><svg viewBox="0 0 16 16" fill="currentColor"><path d="M4 2.5v11l9-5.5z"/></svg></button></div>
+      </section>
+      <section><h3>Form<code>.ds-field</code></h3>
+        <div class="ds-field"><label class="ds-label" for="f1">Tên project</label><input class="ds-input" id="f1" value="Mèo cam đi chợ Tết"></div>
+        <div class="ds-field" data-invalid><label class="ds-label" for="f2">Độ dài (giây)</label><input class="ds-input" id="f2" value="400"><span class="ds-help">Tối đa 180 giây với TikTok</span></div>
+        <div class="ds-field"><label class="ds-label" for="f3">Prompt shot</label><textarea class="ds-textarea ds-textarea--prompt" id="f3" rows="3">close-up, orange cat, red lanterns, shallow depth of field, warm dusk light</textarea></div>
+        <div class="ds-segmented" role="group" aria-label="Tỉ lệ"><button aria-pressed="true">9:16</button><button aria-pressed="false">16:9</button><button aria-pressed="false">1:1</button></div>
+      </section>
+      <section><h3>Badge & bước<code>.ds-badge .ds-step</code></h3>
+        <div class="row" data-status-row></div>
+        <div class="row"><span class="ds-step" data-step="script">Kịch bản</span><span class="ds-step" data-step="character">Nhân vật</span><span class="ds-step" data-step="shots">Quay shot</span><span class="ds-rec">REC</span></div>
+      </section>
+      <section><h3>Project card<code>.ds-card .ds-frame</code></h3>
+        <div class="ds-card ds-card--interactive" style="display:grid;grid-template-columns:96px minmax(0,1fr)">
+          <div class="ds-frame" data-aspect="vertical" id="cardframe"></div>
+          <div class="ds-card__body"><p class="ds-card__title">5 mẹo nấu phở trong 60 giây</p><div class="ds-card__meta"><span class="ds-step" data-step="shots">Quay shot 6/9</span></div><div class="ds-progress"><span style="--value:62%"></span></div><div class="ds-card__meta"><span class="ds-badge" data-status="rendering">Đang render</span><span class="ds-mono">$2.10</span></div></div>
+        </div>
+      </section>
+      <section><h3>Progress & tabs<code>.ds-progress .ds-tabs</code></h3>
+        <div class="ds-tabs" role="tablist"><button role="tab" aria-selected="true">Kịch bản</button><button role="tab" aria-selected="false">Phiên bản (3)</button><button role="tab" aria-selected="false">Log & chi phí</button></div>
+        <div class="ds-progress"><span style="--value:80%"></span></div>
+        <div class="ds-progress ds-progress--running"><span style="--value:35%"></span></div>
+        <div class="ds-progress ds-progress--indeterminate"><span></span></div>
+      </section>
+      <section><h3>Toast & empty<code>.ds-toast .ds-empty</code></h3>
+        <div class="ds-toast" role="status"><div><b>Đã duyệt kịch bản v2</b>Đang tạo nhân vật bằng fal/flux-kontext…</div></div>
+        <div class="ds-empty" style="padding:28px 16px"><span class="ds-h3">Chưa có ý tưởng nào</span><span>Kết nối nguồn YouTube hoặc TikTok để bắt đầu thu thập trend.</span><button class="ds-btn ds-btn--primary ds-btn--sm">Thêm nguồn</button></div>
+      </section>
+      <section style="grid-column:1/-1"><h3>Bảng chi phí<code>.ds-table</code></h3>
+        <div class="ds-table-wrap"><table class="ds-table">
+          <thead><tr><th>Bước</th><th>Model</th><th>Lượt gọi</th><th class="num">Chi phí</th></tr></thead>
+          <tbody id="costs"></tbody>
+        </table></div>
+        <p class="ds-caption" style="margin:0">Số liệu mẫu.</p>
+      </section>
+    </div>
+  </div>
+</section>
+
+<section class="band sec" id="use">
+  <div class="wrap">
+    <h2>Dùng trong Next.js</h2>
+    <pre><code>/* app/globals.css (Tailwind v4) */
+@import "tailwindcss";
+@import "../../design-system/dist/tokens.css";
+@import "../../design-system/dist/tailwind.css";
+@import "../../design-system/css/components.css";
+
+/* JSX */
+&lt;body className="ds-root" data-theme="dark"&gt;
+&lt;span className="ds-badge" data-status="awaiting"&gt;Chờ duyệt&lt;/span&gt;
+&lt;div className="bg-surface text-fg-muted rounded-md border border-border"&gt;…&lt;/div&gt;</code></pre>
+  </div>
+</section>
+
+<footer class="band"><div class="wrap">Nguồn token: tokens/tokens.json · build: node scripts/build.mjs · xem README.md để biết quy tắc dùng.</div></footer>
+
+<script>
+{
+  const STEPS = [["idea","Ý tưởng"],["script","Kịch bản"],["character","Nhân vật"],["scene","Bối cảnh"],["storyboard","Phân cảnh"],["audio","Âm thanh"],["shots","Quay shot"],["edit","Dựng"],["output","Xuất bản"]];
+  const STATES = ["done","done","done","done","awaiting","todo","todo","todo","todo"];
+  const SUB = ["Đã duyệt","v2 · đã duyệt","3 nhân vật","4 bối cảnh","Chờ duyệt","—","—","—","—"];
+  document.getElementById("pipe").innerHTML = STEPS.map(([k,l],i)=>`<li data-step="${k}" data-state="${STATES[i]}" style="--_c:var(--ds-step-${k})"><b>${l}</b>${SUB[i]}</li>`).join("");
+
+  // Khung hình minh hoạ: trời, đồi, đèn lồng, nhân vật
+  const scene = (sky1, sky2, hill, sun, lantern, cat) => `<svg viewBox="0 0 90 160" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    <defs><linearGradient id="g${sky1.slice(1)}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${sky1}"/><stop offset="1" stop-color="${sky2}"/></linearGradient></defs>
+    <rect width="90" height="160" fill="url(#g${sky1.slice(1)})"/>
+    <circle cx="${sun}" cy="52" r="14" fill="#ffd9a0" opacity=".85"/>
+    <path d="M0 108 Q30 88 55 104 T90 96 V160 H0Z" fill="${hill}" opacity=".55"/>
+    <path d="M0 124 Q40 106 90 122 V160 H0Z" fill="${hill}"/>
+    ${lantern ? `<path d="M10 0 Q45 26 80 4" stroke="#2a1208" stroke-width="1" fill="none"/><ellipse cx="24" cy="15" rx="6" ry="8" fill="#ff4d3d"/><ellipse cx="45" cy="19" rx="6" ry="8" fill="#ff6b5b"/><ellipse cx="66" cy="13" rx="6" ry="8" fill="#ff4d3d"/>` : ""}
+    ${cat ? `<ellipse cx="45" cy="150" rx="22" ry="4" fill="#000" opacity=".3"/><path d="M30 150 Q28 120 45 116 Q62 120 60 150Z" fill="#f08a24"/><circle cx="45" cy="108" r="13" fill="#f59a3a"/><path d="M34 100 L36 88 L43 97Z M56 100 L54 88 L47 97Z" fill="#f59a3a"/><circle cx="40" cy="107" r="1.8" fill="#1a1a1a"/><circle cx="50" cy="107" r="1.8" fill="#1a1a1a"/><path d="M33 116 Q45 122 57 116" stroke="#c96b12" stroke-width="2" fill="none"/>` : ""}
+  </svg>`;
+  const SHOTS = [
+    ["01","Toàn cảnh chợ hoa lúc chiều, đèn lồng đung đưa","00:00:00:00", scene("#3a1c4a","#ff8a5b","#2a1a2e",64,true,false)],
+    ["02","Mèo cam bước vào khung, nhìn quanh tò mò","00:00:04:12", scene("#4a2140","#ff9d6b","#33202e",20,true,true)],
+    ["03","Cận mặt mèo, đèn đỏ phản chiếu trong mắt","00:00:09:00", scene("#1d1430","#7a3a5a","#140d1f",70,true,true)],
+    ["04","Mèo ôm cành đào chạy về nhà","00:00:14:06", scene("#123a5a","#f5b38a","#1e3a2e",30,false,true)],
+  ];
+  document.getElementById("shots").innerHTML = SHOTS.map(([n,d,tc,svg],i)=>`<article class="ds-shot" style="--_c:var(--ds-step-storyboard)">
+    <div class="ds-shot__head"><span class="ds-shot__no">SHOT ${n}</span>${i===2?'<span class="ds-badge" data-status="failed">Sai tỉ lệ</span>':''}</div>
+    <div class="ds-frame" data-aspect="vertical">${svg}<span class="ds-frame__tc">${tc}</span></div>
+    <p class="ds-shot__desc">${d}</p>
+    <div class="ds-takes" role="group" aria-label="Chọn take shot ${n}">${[1,2,3].map(t=>`<button aria-pressed="${t===(i%3)+1}">T${t}</button>`).join("")}</div>
+  </article>`).join("");
+  document.getElementById("cardframe").innerHTML = scene("#2a1a12","#f5a35a","#3a2412",60,false,false);
+
+  const MODELS = [["A","Claude Sonnet 5.5","anthropic/claude-sonnet-5-5","$3 / $15",true],["G","GPT-5","openai/gpt-5","$1.25 / $10",false],["OR","Gemini 2.5 Flash","openrouter/google/gemini-2.5-flash","$0.30 / $2.50",false]];
+  document.getElementById("models").innerHTML = MODELS.map(([l,n,id,c,on])=>`<div class="ds-model" role="radio" tabindex="0" aria-checked="${on}"><span class="ds-model__logo">${l}</span><span><div class="ds-model__name">${n}</div><div class="ds-model__id">${id}</div></span><span class="ds-model__cost">${c}<br>/1M tok</span></div>`).join("") + '<p class="ds-caption" style="margin:0">Giá minh hoạ, lấy giá thật từ LiteLLM.</p>';
+
+  const SW = [["bg","Nền trang"],["surface","Bề mặt"],["surface-2","Bề mặt 2"],["viewer","Khung xem"],["border","Viền"],["text","Chữ"],["text-muted","Chữ phụ"],["accent","Nhấn"],["accent-soft","Nhấn nhạt"],["link","Link"],["focus","Focus"]];
+  for (const el of document.querySelectorAll("[data-sw]")) el.innerHTML = SW.map(([k,l])=>`<div><span style="background:var(--ds-${k})"></span><p>${l}<code>--ds-${k}</code></p></div>`).join("");
+  const STATUS = [["draft","Nháp"],["running","Đang chạy"],["awaiting","Chờ duyệt"],["approved","Đã duyệt"],["rendering","Đang render"],["failed","Lỗi"]];
+  for (const el of document.querySelectorAll("[data-status-row]")) el.innerHTML = STATUS.map(([k,l])=>`<span class="ds-badge" data-status="${k}">${l}</span>`).join("");
+  document.getElementById("steps").innerHTML = STEPS.map(([k,l])=>`<div><i style="background:var(--ds-step-${k})"></i><span>${l}<code>--ds-step-${k}</code></span></div>`).join("");
+
+  const SP = [["space-1",4],["space-2",8],["space-3",12],["space-4",16],["space-6",24],["space-8",32],["space-12",48],["space-16",64],["space-20",80]];
+  document.getElementById("scale").innerHTML = SP.map(([k,v])=>`<div><code>${k}</code><span class="ds-mono">${v}px</span><span style="width:${v*2}px"></span></div>`).join("");
+  document.getElementById("radii").innerHTML = ["xs","sm","md","lg","xl","pill"].map(r=>`<div style="border-radius:var(--ds-radius-${r})">${r}</div>`).join("");
+
+  const COSTS = [["script","Kịch bản","anthropic/claude-sonnet-5-5",4,"$0.38"],["character","Nhân vật","fal/flux-kontext",12,"$0.96"],["storyboard","Phân cảnh","openai/gpt-5",2,"$0.14"],["shots","Quay shot","kling",9,"$3.34"]];
+  document.getElementById("costs").innerHTML = COSTS.map(([k,l,m,n,c])=>`<tr><td><span class="ds-step" data-step="${k}">${l}</span></td><td class="ds-mono ds-caption">${m}</td><td>${n}</td><td class="num">${c}</td></tr>`).join("");
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,63 @@
+/* AUTO-GENERATED. Dùng với Tailwind v4:
+ *   @import "tailwindcss";
+ *   @import "@studio/design-system/dist/tokens.css";
+ *   @import "@studio/design-system/dist/tailwind.css";
+ * => bg-surface, text-fg-muted, border-border, bg-accent, text-status-awaiting-fg, rounded-md, font-mono...
+ */
+@theme inline {
+  --color-bg: var(--ds-bg);
+  --color-surface: var(--ds-surface);
+  --color-surface-2: var(--ds-surface-2);
+  --color-surface-inset: var(--ds-surface-inset);
+  --color-viewer: var(--ds-viewer);
+  --color-border: var(--ds-border);
+  --color-border-strong: var(--ds-border-strong);
+  --color-fg: var(--ds-text);
+  --color-fg-muted: var(--ds-text-muted);
+  --color-fg-subtle: var(--ds-text-subtle);
+  --color-fg-on-accent: var(--ds-text-on-accent);
+  --color-accent: var(--ds-accent);
+  --color-accent-hover: var(--ds-accent-hover);
+  --color-accent-soft: var(--ds-accent-soft);
+  --color-accent-text: var(--ds-accent-text);
+  --color-link: var(--ds-link);
+  --color-focus: var(--ds-focus);
+  --color-status-draft-bg: var(--ds-status-draft-bg);
+  --color-status-draft-fg: var(--ds-status-draft-fg);
+  --color-status-running-bg: var(--ds-status-running-bg);
+  --color-status-running-fg: var(--ds-status-running-fg);
+  --color-status-awaiting-bg: var(--ds-status-awaiting-bg);
+  --color-status-awaiting-fg: var(--ds-status-awaiting-fg);
+  --color-status-approved-bg: var(--ds-status-approved-bg);
+  --color-status-approved-fg: var(--ds-status-approved-fg);
+  --color-status-failed-bg: var(--ds-status-failed-bg);
+  --color-status-failed-fg: var(--ds-status-failed-fg);
+  --color-status-rendering-bg: var(--ds-status-rendering-bg);
+  --color-status-rendering-fg: var(--ds-status-rendering-fg);
+  --color-step-idea: var(--ds-step-idea);
+  --color-step-script: var(--ds-step-script);
+  --color-step-character: var(--ds-step-character);
+  --color-step-scene: var(--ds-step-scene);
+  --color-step-storyboard: var(--ds-step-storyboard);
+  --color-step-audio: var(--ds-step-audio);
+  --color-step-shots: var(--ds-step-shots);
+  --color-step-edit: var(--ds-step-edit);
+  --color-step-output: var(--ds-step-output);
+  --font-sans: var(--ds-font-sans);
+  --font-mono: var(--ds-font-mono);
+  --radius-xs: var(--ds-radius-xs);
+  --radius-sm: var(--ds-radius-sm);
+  --radius-md: var(--ds-radius-md);
+  --radius-lg: var(--ds-radius-lg);
+  --radius-xl: var(--ds-radius-xl);
+  --radius-pill: var(--ds-radius-pill);
+  --shadow-sm: var(--ds-shadow-sm);
+  --shadow-md: var(--ds-shadow-md);
+  --shadow-lg: var(--ds-shadow-lg);
+  --aspect-vertical: var(--ds-aspect-vertical);
+  --aspect-landscape: var(--ds-aspect-landscape);
+  --aspect-square: var(--ds-aspect-square);
+  --aspect-portrait: var(--ds-aspect-portrait);
+  --ease-standard: var(--ds-ease-standard);
+  --ease-emphasized: var(--ds-ease-emphasized);
+}

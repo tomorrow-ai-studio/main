@@ -1,0 +1,20 @@
+{
+  "name": "@studio/design-system",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Design tokens + CSS components cho AI Video Studio",
+  "type": "module",
+  "files": ["dist", "css", "tokens"],
+  "exports": {
+    "./tokens.css": "./dist/tokens.css",
+    "./tailwind.css": "./dist/tailwind.css",
+    "./components.css": "./css/components.css",
+    "./tokens": "./dist/tokens.ts",
+    "./tokens.json": "./dist/tokens.json"
+  },
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "check": "node scripts/build.mjs --check",
+    "preview": "python3 -m http.server 4173"
+  }
+}
