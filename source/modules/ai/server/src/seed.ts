@@ -8,6 +8,8 @@ export const PROVIDERS = [
   { id: "anthropic", name: "Anthropic", kind: "anthropic", secretRef: "anthropic" },
   { id: "openai", name: "OpenAI", kind: "openai", secretRef: "openai" },
   { id: "gemini", name: "Google Gemini", kind: "gemini", secretRef: "gemini" },
+  // OpenRouter: một key gọi được model của nhiều hãng (id dạng openrouter/<hãng>/<model>).
+  { id: "openrouter", name: "OpenRouter", kind: "openrouter", secretRef: "openrouter" },
 ];
 
 // Giá USD / 1 triệu token (in/out) để ước chi phí; chi phí thật lấy từ LiteLLM.
@@ -21,6 +23,13 @@ export const MODELS = [
   { id: "openai/gpt-4o-mini-tts", providerId: "openai", name: "GPT-4o mini TTS", cap: "voice", priceIn: null, priceOut: null },
   { id: "gemini/gemini-2.5-pro", providerId: "gemini", name: "Gemini 2.5 Pro", cap: "text", priceIn: 1.25, priceOut: 10 },
   { id: "gemini/gemini-2.5-flash", providerId: "gemini", name: "Gemini 2.5 Flash", cap: "text", priceIn: 0.3, priceOut: 2.5 },
+  // Slug theo openrouter.ai/models; giá xấp xỉ giá gốc của hãng.
+  { id: "openrouter/anthropic/claude-opus-5.5", providerId: "openrouter", name: "Claude Opus 5.5 (OpenRouter)", cap: "text", priceIn: 15, priceOut: 75 },
+  { id: "openrouter/anthropic/claude-sonnet-5.5", providerId: "openrouter", name: "Claude Sonnet 5.5 (OpenRouter)", cap: "text", priceIn: 3, priceOut: 15 },
+  { id: "openrouter/anthropic/claude-haiku-5.5", providerId: "openrouter", name: "Claude Haiku 5.5 (OpenRouter)", cap: "text", priceIn: 1, priceOut: 5 },
+  { id: "openrouter/openai/gpt-5", providerId: "openrouter", name: "GPT-5 (OpenRouter)", cap: "text", priceIn: 1.25, priceOut: 10 },
+  { id: "openrouter/openai/gpt-5-mini", providerId: "openrouter", name: "GPT-5 mini (OpenRouter)", cap: "text", priceIn: 0.25, priceOut: 2 },
+  { id: "openrouter/google/gemini-2.5-flash", providerId: "openrouter", name: "Gemini 2.5 Flash (OpenRouter)", cap: "text", priceIn: 0.3, priceOut: 2.5 },
 ] as const;
 
 const DEFAULT_MODEL: Record<string, string | null> = {

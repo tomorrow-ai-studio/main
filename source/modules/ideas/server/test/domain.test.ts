@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { nextScan, toCron } from "../src/domain/schedule";
-import { selectIdeas } from "../src/domain/scan";
+import { emptyTrendReason, selectIdeas } from "../src/domain/scan";
 
 describe("lịch quét", () => {
   const base = { enabled: true, time: "06:00", weekday: 1 } as const;
@@ -27,5 +27,19 @@ describe("chọn ý tưởng", () => {
       { minScore: 60, maxPerScan: 2 },
     );
     expect(got.map((x) => x.title)).toEqual(["Mèo nấu ăn", "Khác"]);
+  });
+});
+
+describe("emptyTrendReason", () => {
+  it("báo không có ngách", () => {
+    expect(emptyTrendReason({ platforms: ["YouTube"], nicheCount: 0, hasYouTubeKey: true })).toMatch(/ngách/);
+  });
+  it("báo thiếu YouTube key và TikTok chưa có nguồn", () => {
+    const r = emptyTrendReason({ platforms: ["YouTube", "TikTok"], nicheCount: 1, hasYouTubeKey: false });
+    expect(r).toMatch(/YOUTUBE_API_KEY/);
+    expect(r).toMatch(/TikTok/);
+  });
+  it("có key nhưng không có kết quả", () => {
+    expect(emptyTrendReason({ platforms: ["YouTube"], nicheCount: 2, hasYouTubeKey: true })).toMatch(/không trả video/);
   });
 });

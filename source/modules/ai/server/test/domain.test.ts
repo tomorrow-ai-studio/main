@@ -75,6 +75,14 @@ describe("litellm config", () => {
     expect(c.model_list[0].litellm_params).toEqual({ model: "anthropic/claude-sonnet-5-5", api_key: "os.environ/ANTHROPIC_KEY" });
     expect(envName("anthropic-key")).toBe("ANTHROPIC_KEY");
   });
+  it("openrouter giữ nguyên <hãng>/<model> sau tiền tố", () => {
+    const c = parse(litellmConfig(
+      [{ id: "openrouter", kind: "openrouter", baseUrl: null, secretRef: "openrouter", enabled: true }],
+      [{ id: "openrouter/anthropic/claude-sonnet-5.5", providerId: "openrouter", enabled: true }],
+    ));
+    expect(c.model_list[0]).toEqual({ model_name: "openrouter/anthropic/claude-sonnet-5.5",
+      litellm_params: { model: "openrouter/anthropic/claude-sonnet-5.5", api_key: "os.environ/OPENROUTER" } });
+  });
 });
 
 describe("render", () => {

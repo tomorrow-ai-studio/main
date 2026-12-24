@@ -5,7 +5,7 @@ import type { ScoutOutput } from "@studio/contracts";
 import { and, eq, inArray, lt } from "drizzle-orm";
 import { db, storage } from "../deps";
 import { ideaRefs, ideas, niches, scanConfig, scans } from "../db/schema";
-import { isExpired, selectIdeas } from "../domain/scan";
+import { emptyTrendReason, isExpired, selectIdeas } from "../domain/scan";
 import { TikTokManualSource, YouTubeSource, type RawTrend, type TrendSource } from "../sources";
 import { config } from "../config";
 
@@ -61,6 +61,11 @@ export async function saveIdeas(scanId: string, output: ScoutOutput, minScore: n
     await tx.update(scans).set({ state: "done", added: chosen.length, finishedAt: new Date() }).where(eq(scans.id, scanId));
   });
   return chosen.length;
+}
+
+/** Gọi khi fetchTrends rỗng: ghi lý do cụ thể (thiếu khoá, nguồn chưa có...). */
+export async function failEmptyScan(scanId: string, platforms: string[], nicheCount: number) {
+  await failScan(scanId, emptyTrendReason({ platforms, nicheCount, hasYouTubeKey: !!config.YOUTUBE_API_KEY }));
 }
 
 export async function failScan(scanId: string, error: string) {

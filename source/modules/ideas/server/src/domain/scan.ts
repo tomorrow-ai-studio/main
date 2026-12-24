@@ -30,3 +30,14 @@ export function selectIdeas(found: ScoutIdea[], existing: Existing[], opts: { mi
 export function isExpired(foundAt: Date, expireDays: number, now = new Date()) {
   return now.getTime() - foundAt.getTime() > expireDays * 86_400_000;
 }
+
+/** Lý do một lượt quét không thu được trend nào, để báo rõ cho người dùng thay vì gọi scout với danh sách rỗng. */
+export function emptyTrendReason(o: { platforms: string[]; nicheCount: number; hasYouTubeKey: boolean }): string {
+  if (o.nicheCount === 0) return "Không có ngách nào đang bật: hãy bật ít nhất một ngách.";
+  if (o.platforms.length === 0) return "Chưa chọn nền tảng nào trong cấu hình quét.";
+  const why: string[] = [];
+  if (o.platforms.includes("YouTube"))
+    why.push(o.hasYouTubeKey ? "YouTube không trả video nào cho từ khoá của các ngách trong 7 ngày qua" : "thiếu YOUTUBE_API_KEY (secret ideas-env)");
+  if (o.platforms.includes("TikTok")) why.push("TikTok chưa có nguồn dữ liệu trend (chưa tích hợp nhà cung cấp)");
+  return `Không thu được dữ liệu trend: ${why.join("; ")}.`;
+}

@@ -16,6 +16,8 @@ export async function ScanWorkflow(trigger: "schedule" | "manual", timeoutMin = 
   const { cfg, niches } = await a.startScan(scanId, trigger);
   if (!cfg) { await a.failScan(scanId, "chưa có scan_config"); return 0; }
   const raw = await a.fetchTrends(cfg.platforms, niches, 25);
+  // Không có trend thì dừng ngay: gọi scout với danh sách rỗng chỉ tốn tiền model.
+  if (raw.length === 0) { await a.failEmptyScan(scanId, cfg.platforms, niches.length); return 0; }
   const rawUrl = await a.storeRaw(scanId, raw);
   await a.requestScout(scanId, rawUrl, niches.map((n) => n.name), cfg.minScore, cfg.maxPerScan * 2);
 
