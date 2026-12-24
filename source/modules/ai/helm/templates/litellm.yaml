@@ -35,8 +35,12 @@ spec:
           env:
             - name: LITELLM_MASTER_KEY
               valueFrom: { secretKeyRef: { name: ai-env, key: LITELLM_KEY } }
-            - name: DATABASE_URL
+            # LiteLLM chạy "prisma db push --accept-data-loss": PHẢI tách schema riêng,
+            # nếu dùng chung public nó sẽ xoá các bảng drizzle của module AI.
+            - name: PG_URI
               valueFrom: { secretKeyRef: { name: pg-ai-app, key: uri } }
+            - name: DATABASE_URL
+              value: "$(PG_URI)?schema=litellm"
           readinessProbe: { httpGet: { path: /health/readiness, port: http }, periodSeconds: 15 }
           resources: { requests: { cpu: 50m, memory: 256Mi }, limits: { memory: 1Gi } }
           volumeMounts: [{ name: config, mountPath: /etc/litellm }]

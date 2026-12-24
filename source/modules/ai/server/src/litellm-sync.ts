@@ -1,7 +1,10 @@
 // Đồng bộ cấu hình LiteLLM trong cluster:
 //  - key provider nhập trên UI → Secret ai-provider-keys (key = envName(secretRef)); DB chỉ giữ keyHint 4 ký tự cuối
 //  - bảng providers/models → ConfigMap ai-litellm-config (config.yaml) → rollout lại Deployment litellm
-import { CoreV1Api, AppsV1Api, KubeConfig } from "@kubernetes/client-node";
+import { CoreV1Api, AppsV1Api, KubeConfig, PatchStrategy, setHeaderOptions } from "@kubernetes/client-node";
+
+// client-node 2.x bỏ qua header truyền kiểu cũ; phải dùng middleware setHeaderOptions.
+const mergePatch = () => setHeaderOptions("Content-Type", PatchStrategy.MergePatch);
 import { config } from "./config";
 import { db, log } from "./deps";
 import { models, providers } from "./db/schema";
@@ -25,7 +28,7 @@ export async function storeProviderKey(secretRef: string, apiKey: string) {
   const data = { [envName(secretRef)]: Buffer.from(apiKey).toString("base64") };
   try {
     await k8s().core.readNamespacedSecret({ name, namespace: ns() });
-    await k8s().core.patchNamespacedSecret({ name, namespace: ns(), body: { data } }, { headers: { "content-type": "application/merge-patch+json" } } as never);
+    await k8s().core.patchNamespacedSecret({ name, namespace: ns(), body: { data } }, mergePatch());
   } catch {
     await k8s().core.createNamespacedSecret({ namespace: ns(), body: { metadata: { name }, type: "Opaque", data } });
   }
@@ -43,7 +46,7 @@ export async function syncLitellm() {
   // Đổi annotation để Deployment litellm khởi động lại với config mới
   await k8s().apps.patchNamespacedDeployment(
     { name: "litellm", namespace: ns(), body: { spec: { template: { metadata: { annotations: { "studio/config-at": new Date().toISOString() } } } } } },
-    { headers: { "content-type": "application/merge-patch+json" } } as never,
+    mergePatch(),
   ).catch((e) => log.warn({ err: String(e) }, "không rollout được litellm"));
 }
 

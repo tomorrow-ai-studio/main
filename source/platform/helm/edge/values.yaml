@@ -18,6 +18,10 @@ oauth2-proxy:
   podLabels: { app.kubernetes.io/part-of: studio-edge }
   config:
     existingSecret: oauth2-proxy   # client-id, client-secret, cookie-secret
+    # legacy upstreams: định tuyến theo path của URL (giữ nguyên path)
+    configFile: |-
+      email_domains = [ "*" ]
+      upstreams = [ "http://ideas-api/ideas/api/", "http://ideas-web/ideas/", "http://projects-api/projects/api/", "http://projects-web/projects/", "http://ai-api/ai/api/", "http://ai-api/ai/media/", "http://ai-web/ai/", "http://studio-shell/" ]
   extraArgs:
     provider: github
     email-domain: "*"
@@ -25,6 +29,3 @@ oauth2-proxy:
     pass-user-headers: true
     set-xauthrequest: true
     skip-provider-button: true
-  alphaConfig:
-    enabled: true
-    existingConfig: oauth2-proxy-upstreams
