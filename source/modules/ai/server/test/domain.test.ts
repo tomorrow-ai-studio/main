@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { parse } from "yaml";
 import { defaultPlan, depsMet, isComplete, readyTasks, reopen, settleMilestones, type Plan } from "../src/domain/planner";
 import { AgentRegistry, ToolDenied } from "../src/domain/registry";
-import { envName, litellmConfig } from "../src/domain/litellm";
+import { envName, litellmConfig, viaOpenRouter } from "../src/domain/litellm";
 import { pickTool } from "../src/render/pick";
 
 const done = (p: Plan, ...kinds: string[]): Plan => ({ ...p, tasks: p.tasks.map((t) => (kinds.includes(t.kind) ? { ...t, state: "done" } : t)) });
@@ -82,6 +82,15 @@ describe("litellm config", () => {
     ));
     expect(c.model_list[0]).toEqual({ model_name: "openrouter/anthropic/claude-sonnet-5.5",
       litellm_params: { model: "openrouter/anthropic/claude-sonnet-5.5", api_key: "os.environ/OPENROUTER" } });
+  });
+});
+
+describe("viaOpenRouter", () => {
+  it("đổi model gốc sang slug OpenRouter", () => {
+    expect(viaOpenRouter("anthropic/claude-sonnet-5-5")).toBe("openrouter/anthropic/claude-sonnet-5.5");
+    expect(viaOpenRouter("openai/gpt-5-mini")).toBe("openrouter/openai/gpt-5-mini");
+    expect(viaOpenRouter("gemini/gemini-2.5-flash")).toBe("openrouter/google/gemini-2.5-flash");
+    expect(viaOpenRouter("openrouter/openai/gpt-5")).toBe("openrouter/openai/gpt-5");
   });
 });
 

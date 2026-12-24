@@ -4,6 +4,8 @@ import { z } from "zod";
 export const config = loadConfig({
   /** LiteLLM nội bộ module: http://litellm:4000 */
   LITELLM_URL: z.string().default("http://localhost:4000"),
+  /** "openrouter": gọi mọi model text qua OpenRouter (khi chưa có key Anthropic/OpenAI/Gemini). Trống = gọi thẳng provider. */
+  LLM_VIA: z.enum(["", "openrouter"]).default(""),
   /** Master key LiteLLM (Secret). Không log. */
   LITELLM_KEY: z.string().default(""),
   AGENTS_DIR: z.string().default(new URL("../agents", import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, "$1")),

@@ -35,6 +35,8 @@ env:
   LITELLM_URL: "http://litellm:4000"
   RENDER_IMAGE: ghcr.io/tomorrow-ai-studio/studio-render-runner:0.1.0
   RENDER_NAMESPACE: "virture-studio"
+  # Tạm thời chỉ có key OpenRouter: mọi model text đi qua OpenRouter. Đặt "" khi đã có key từng hãng.
+  LLM_VIA: "openrouter"
 # Secret "ai-env" (tạo bằng platform/scripts/create-secrets.sh hoặc Infisical) chứa khoá ngoài: LITELLM_KEY
 postgres:
   instances: 1

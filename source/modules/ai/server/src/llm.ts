@@ -1,5 +1,6 @@
 // Gọi LiteLLM qua API tương thích OpenAI. Mỗi lần gọi gắn virtual key/metadata để LiteLLM tính chi phí theo project/job.
 import { config } from "./config";
+import { viaOpenRouter } from "./domain/litellm";
 
 export interface ChatMessage { role: "system" | "user" | "assistant" | "tool"; content: string; tool_call_id?: string; tool_calls?: ToolCall[] }
 export interface ToolCall { id: string; type: "function"; function: { name: string; arguments: string } }
@@ -16,7 +17,7 @@ export async function chat(opts: {
     method: "POST",
     headers: { "content-type": "application/json", authorization: `Bearer ${config.LITELLM_KEY}` },
     body: JSON.stringify({
-      model: opts.model, messages: opts.messages, tools: opts.tools?.length ? opts.tools : undefined,
+      model: config.LLM_VIA === "openrouter" ? viaOpenRouter(opts.model) : opts.model, messages: opts.messages, tools: opts.tools?.length ? opts.tools : undefined,
       response_format: opts.json ? { type: "json_object" } : undefined,
       user: opts.virtualKey, metadata: { tags: [opts.virtualKey, ...Object.entries(opts.tags ?? {}).map(([k, v]) => `${k}:${v}`)] },
     }),

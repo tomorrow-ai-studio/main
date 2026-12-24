@@ -24,3 +24,18 @@ export function litellmConfig(providers: ProviderRow[], models: ModelRow[]) {
     general_settings: { master_key: "os.environ/LITELLM_MASTER_KEY", database_url: "os.environ/DATABASE_URL" },
   });
 }
+
+/**
+ * Đổi model gốc sang model tương đương trên OpenRouter (khi chỉ có key OpenRouter).
+ * anthropic/claude-sonnet-5-5 -> openrouter/anthropic/claude-sonnet-5.5; openai/gpt-5 -> openrouter/openai/gpt-5;
+ * gemini/gemini-2.5-flash -> openrouter/google/gemini-2.5-flash. Model đã là openrouter/... giữ nguyên.
+ */
+export function viaOpenRouter(model: string): string {
+  const [vendor, ...rest] = model.split("/");
+  const name = rest.join("/");
+  if (!name || vendor === "openrouter") return model;
+  if (vendor === "anthropic") return `openrouter/anthropic/${name.replace(/-(\d+)-(\d+)$/, "-$1.$2")}`;
+  if (vendor === "openai") return `openrouter/openai/${name}`;
+  if (vendor === "gemini") return `openrouter/google/${name}`;
+  return model;
+}
