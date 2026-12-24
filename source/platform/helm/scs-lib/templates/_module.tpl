@@ -27,6 +27,9 @@ spec:
       labels: {{ include "scs.labels" (dict "m" $m "c" $name) | nindent 8 }}
     spec:
       serviceAccountName: {{ $m }}
+      {{- with $root.Values.imagePullSecrets }}
+      imagePullSecrets: {{ toYaml . | nindent 8 }}
+      {{- end }}
       securityContext: { runAsNonRoot: true, runAsUser: 1000, fsGroup: 1000 }
       containers:
         - name: {{ $name }}
@@ -69,6 +72,9 @@ spec:
     metadata:
       labels: {{ include "scs.labels" (dict "m" $m "c" "web") | nindent 8 }}
     spec:
+      {{- with $root.Values.imagePullSecrets }}
+      imagePullSecrets: {{ toYaml . | nindent 8 }}
+      {{- end }}
       containers:
         - name: web
           image: "{{ .repository }}:{{ .tag }}"
@@ -127,6 +133,9 @@ spec:
     spec:
       restartPolicy: OnFailure
       serviceAccountName: {{ $m }}
+      {{- with $root.Values.imagePullSecrets }}
+      imagePullSecrets: {{ toYaml . | nindent 8 }}
+      {{- end }}
       containers:
         - name: migrate
           image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"

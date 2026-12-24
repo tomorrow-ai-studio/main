@@ -1,0 +1,78 @@
+{{- $m := .Values.minio }}
+apiVersion: apps/v1
+kind: StatefulSet
+metadata: { name: minio, labels: { app: minio } }
+spec:
+  serviceName: minio
+  replicas: 1
+  selector: { matchLabels: { app: minio } }
+  template:
+    metadata: { labels: { app: minio } }
+    spec:
+      securityContext: { runAsNonRoot: true, runAsUser: 65532, fsGroup: 65532 }
+      containers:
+        - name: minio
+          image: {{ $m.image }}
+          args: ["server", "/data", "--console-address", ":9001"]
+          env:
+            - name: MINIO_ROOT_USER
+              valueFrom: { secretKeyRef: { name: {{ $m.existingSecret }}, key: rootUser } }
+            - name: MINIO_ROOT_PASSWORD
+              valueFrom: { secretKeyRef: { name: {{ $m.existingSecret }}, key: rootPassword } }
+          ports: [{ name: api, containerPort: 9000 }, { name: console, containerPort: 9001 }]
+          readinessProbe: { httpGet: { path: /minio/health/ready, port: api }, periodSeconds: 10 }
+          livenessProbe: { httpGet: { path: /minio/health/live, port: api }, periodSeconds: 20 }
+          resources: { requests: { cpu: 50m, memory: 512Mi }, limits: { memory: 2Gi } }
+          volumeMounts: [{ name: data, mountPath: /data }]
+  volumeClaimTemplates:
+    - metadata: { name: data }
+      spec: { accessModes: [ReadWriteOnce], resources: { requests: { storage: {{ $m.storage }} } } }
+---
+apiVersion: v1
+kind: Service
+metadata: { name: minio, labels: { app: minio } }
+spec:
+  selector: { app: minio }
+  ports: [{ name: api, port: 9000, targetPort: api }, { name: console, port: 9001, targetPort: console }]
+---
+# Tạo bucket, policy và user theo module (chạy lại an toàn)
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: minio-setup
+  annotations:
+    helm.sh/hook: post-install,post-upgrade
+    helm.sh/hook-delete-policy: before-hook-creation,hook-succeeded
+spec:
+  backoffLimit: 20
+  template:
+    spec:
+      restartPolicy: OnFailure
+      containers:
+        - name: mc
+          image: {{ $m.clientImage }}
+          command: ["sh", "-ec"]
+          args:
+            - |
+              export HOME=/tmp
+              until mc alias set local http://minio:9000 "$ROOT_USER" "$ROOT_PASSWORD" >/dev/null 2>&1; do sleep 3; done
+              {{- range $m.buckets }}
+              mc mb --ignore-existing local/{{ . }}
+              {{- end }}
+              {{- range $m.users }}
+              cat > /tmp/{{ .bucket }}.json <<JSON
+              {"Version":"2012-10-17","Statement":[{"Effect":"Allow","Action":["s3:*"],"Resource":["arn:aws:s3:::{{ .bucket }}","arn:aws:s3:::{{ .bucket }}/*"]}]}
+              JSON
+              mc admin policy create local {{ .bucket }}-rw /tmp/{{ .bucket }}.json
+              mc admin user add local {{ .accessKey }} "$SECRET_{{ .bucket | upper | replace "-" "_" }}"
+              mc admin policy attach local {{ .bucket }}-rw --user {{ .accessKey }} || true
+              {{- end }}
+          env:
+            - name: ROOT_USER
+              valueFrom: { secretKeyRef: { name: {{ $m.existingSecret }}, key: rootUser } }
+            - name: ROOT_PASSWORD
+              valueFrom: { secretKeyRef: { name: {{ $m.existingSecret }}, key: rootPassword } }
+            {{- range $m.users }}
+            - name: SECRET_{{ .bucket | upper | replace "-" "_" }}
+              valueFrom: { secretKeyRef: { name: {{ .secret }}, key: S3_SECRET_KEY } }
+            {{- end }}

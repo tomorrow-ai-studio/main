@@ -1,6 +1,6 @@
 // Kế hoạch sản xuất mặc định và luật điều phối của Đạo diễn (thuần, không I/O).
 // Chuyển từ mock studio-ui/src/project.js (depsMet) và store.jsx (settleMilestones).
-import { MILESTONES, type Autonomy, type Engine, type MilestoneKey, type MilestoneState, type TaskKind, type TaskState } from "@studio/contracts";
+import { MILESTONES, type Autonomy, type Engine, type MilestoneKey, type MilestoneState, type TaskKind, type TaskState } from "@studio/contracts/vocabulary";
 
 export interface TaskSpec { kind: TaskKind; label: string; agent: string; deps: string[] }
 

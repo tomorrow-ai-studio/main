@@ -1,4 +1,17 @@
 {{- with .Values.litellm }}
+{{- if not (lookup "v1" "ConfigMap" $.Release.Namespace "ai-litellm-config") }}
+# Config khởi tạo rỗng; ai-api ghi đè từ bảng providers/models (không bị helm ghi đè lại)
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: ai-litellm-config
+  annotations: { helm.sh/resource-policy: keep }
+data:
+  config.yaml: |
+    model_list: []
+    general_settings: { master_key: os.environ/LITELLM_MASTER_KEY }
+---
+{{- end }}
 # LiteLLM nằm trong module AI. config.yaml do ai-api sinh từ bảng providers/models (ConfigMap ai-litellm-config).
 apiVersion: apps/v1
 kind: Deployment

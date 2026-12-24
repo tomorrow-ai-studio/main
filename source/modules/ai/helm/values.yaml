@@ -30,7 +30,7 @@ env:
   NATS_URL: nats://nats:4222
   TEMPORAL_ADDRESS: temporal-frontend:7233
   S3_ENDPOINT: http://minio:9000
-  S3_BUCKET: ai
+  S3_BUCKET: ai-media
   LOG_LEVEL: info
   LITELLM_URL: "http://litellm:4000"
   RENDER_IMAGE: ghcr.io/tomorrow-ai-studio/studio-render-runner:0.1.0
@@ -47,3 +47,4 @@ migrate:
 publicUrl: https://virture-studio.vodka.bid
 litellm:
   image: ghcr.io/berriai/litellm:main-v1.74.9-stable
+imagePullSecrets: [{ name: ghcr-pull }]

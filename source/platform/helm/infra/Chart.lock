@@ -8,8 +8,5 @@ dependencies:
 - name: temporal
   repository: https://go.temporal.io/helm-charts
   version: 0.52.0
-- name: minio
-  repository: https://charts.min.io/
-  version: 5.3.0
-digest: sha256:c61cdb1925916f05bb3810aa50f22ddcb904a0da85c72af6938e54a6e300cb04
-generated: "2026-12-25T01:17:34.8139454+07:00"
+digest: sha256:5583111446edb9401878f7737e2c89bad773b941fcc9313a7352588142ca2538
+generated: "2026-12-25T01:49:31.1471715+07:00"

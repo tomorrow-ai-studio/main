@@ -36,6 +36,7 @@ export function buildJob(s: RenderSpec): V1Job {
         spec: {
           restartPolicy: "Never",
           automountServiceAccountToken: false,
+          imagePullSecrets: [{ name: process.env.RENDER_PULL_SECRET ?? "ghcr-pull" }],
           enableServiceLinks: false,
           securityContext: { runAsNonRoot: true, runAsUser: 1000, fsGroup: 1000, seccompProfile: { type: "RuntimeDefault" } },
           containers: [{

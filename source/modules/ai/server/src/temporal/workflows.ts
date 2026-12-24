@@ -1,5 +1,7 @@
 // Workflow của module AI: AgentJobWorkflow (một lần) và DirectorWorkflow (sản xuất dài, có người duyệt).
-import { MILESTONES, type EventData, type MilestoneKey, type TaskKind } from "@studio/contracts";
+// Chỉ import phần thuần (vocabulary): bundle workflow của Temporal không được kéo node:crypto.
+import type { EventData } from "@studio/contracts";
+import { MILESTONES, type MilestoneKey, type TaskKind } from "@studio/contracts/vocabulary";
 import {
   ApplicationFailure, condition, continueAsNew, defineSignal, executeChild, proxyActivities, setHandler, workflowInfo,
 } from "@temporalio/workflow";

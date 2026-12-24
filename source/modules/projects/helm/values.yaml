@@ -33,3 +33,4 @@ postgres:
 migrate:
   enabled: true
 publicUrl: https://virture-studio.vodka.bid
+imagePullSecrets: [{ name: ghcr-pull }]

@@ -5,7 +5,7 @@
 # Client ID/secret YouTube, TikTok cũng nhập trên UI Dự án → Cài đặt → Tài khoản đăng bài (mã hoá bằng ACCOUNTS_KEY).
 set -euo pipefail
 NS="${NS:-virture-studio}"
-rand() { openssl rand -base64 "${1:-32}" | tr -d '\n'; }
+rand() { openssl rand -base64 "${1:-32}" | tr -d '\r\n'; }
 kubectl get ns "$NS" >/dev/null 2>&1 || kubectl create ns "$NS"
 apply() { kubectl -n "$NS" create secret generic "$1" "${@:2}" --dry-run=client -o yaml | kubectl apply -f -; }
 exists() { kubectl -n "$NS" get secret "$1" >/dev/null 2>&1; }
@@ -26,5 +26,5 @@ done
 
 : "${GITHUB_CLIENT_ID:?cần OAuth app GitHub cho oauth2-proxy (callback https://virture-studio.vodka.bid/oauth2/callback)}"
 apply oauth2-proxy --from-literal=client-id="$GITHUB_CLIENT_ID" --from-literal=client-secret="${GITHUB_CLIENT_SECRET:?}" \
-  --from-literal=cookie-secret="$(openssl rand -hex 16)"
+  --from-literal=cookie-secret="$(openssl rand -hex 16 | tr -d '\r\n')"
 echo "Secrets OK trong namespace $NS"

@@ -19,39 +19,24 @@ temporal:
       persistence:
         default: { driver: sql, sql: { driver: postgres12, host: pg-temporal-rw, port: 5432, database: temporal, user: temporal, existingSecret: pg-temporal-app } }
         visibility: { driver: sql, sql: { driver: postgres12, host: pg-temporal-rw, port: 5432, database: temporal_visibility, user: temporal, existingSecret: pg-temporal-app } }
+  schema:
+    createDatabase: { enabled: false }   # CNPG đã tạo temporal + temporal_visibility
   cassandra: { enabled: false }
   mysql: { enabled: false }
   postgresql: { enabled: false }
   elasticsearch: { enabled: false }
   prometheus: { enabled: false }
   grafana: { enabled: false }
+# MinIO tự quản (image chính thức đã ngừng phát hành công khai) — dùng ảnh Chainguard miễn phí
 minio:
-  fullnameOverride: minio
-  mode: standalone
-  persistence: { size: 50Gi }
-  existingSecret: minio-root
-  # Mỗi module một bucket và một user chỉ được truy cập bucket của mình
-  buckets:
-    - { name: ideas, policy: none }
-    - { name: projects, policy: none }
-    - { name: ai, policy: none }
-  policies:
-    - name: ideas-rw
-      statements:
-        - resources: ["arn:aws:s3:::ideas", "arn:aws:s3:::ideas/*"]
-          actions: ["s3:*"]
-    - name: projects-rw
-      statements:
-        - resources: ["arn:aws:s3:::projects", "arn:aws:s3:::projects/*"]
-          actions: ["s3:*"]
-    - name: ai-rw
-      statements:
-        - resources: ["arn:aws:s3:::ai", "arn:aws:s3:::ai/*"]
-          actions: ["s3:*"]
-  # secret key lấy từ Secret <module>-env (create-secrets.sh)
+  image: cgr.dev/chainguard/minio:latest
+  clientImage: cgr.dev/chainguard/minio-client:latest-dev
+  storage: 50Gi
+  existingSecret: minio-root      # rootUser, rootPassword
+  buckets: [ideas, projects, ai-media]
+  # mỗi module một user chỉ có quyền trên bucket của mình; secret key lấy từ Secret <module>-env
   users:
-    - { accessKey: ideas-svc, existingSecret: ideas-env, existingSecretKey: S3_SECRET_KEY, policy: ideas-rw }
-    - { accessKey: projects-svc, existingSecret: projects-env, existingSecretKey: S3_SECRET_KEY, policy: projects-rw }
-    - { accessKey: ai-svc, existingSecret: ai-env, existingSecretKey: S3_SECRET_KEY, policy: ai-rw }
-  resources: { requests: { memory: 512Mi } }
+    - { accessKey: ideas-svc, secret: ideas-env, bucket: ideas }
+    - { accessKey: projects-svc, secret: projects-env, bucket: projects }
+    - { accessKey: ai-svc, secret: ai-env, bucket: ai-media }
 temporalNamespaces: [ideas, projects, ai]

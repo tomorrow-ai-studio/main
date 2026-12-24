@@ -11,7 +11,12 @@ CNPG="${CNPG:-true}"   # false nếu cluster đã có CloudNativePG operator
 
 for c in platform/helm/infra platform/helm/edge modules/ideas/helm modules/projects/helm modules/ai/helm; do helm dependency update "$c" >/dev/null; done
 
-helm upgrade --install platform-infra platform/helm/infra -n "$NS" --create-namespace --set cnpg.enabled="$CNPG" --wait --timeout 15m
+if [[ "$CNPG" == true ]]; then
+  # Operator cài riêng trước để CRD Cluster có sẵn cho các chart sau
+  helm repo add cnpg https://cloudnative-pg.github.io/charts >/dev/null 2>&1 || true
+  helm upgrade --install cnpg cnpg/cloudnative-pg --version 0.24.0 -n cnpg-system --create-namespace --wait
+fi
+helm upgrade --install platform-infra platform/helm/infra -n "$NS" --create-namespace --set cnpg.enabled=false --wait --timeout 15m
 for m in ideas projects ai; do
   helm upgrade --install "scs-$m" "modules/$m/helm" -n "$NS" \
     --set image.tag="$TAG" --set web.tag="$TAG" --set publicUrl="https://$HOST" --wait --timeout 10m
