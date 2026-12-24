@@ -1,0 +1,17 @@
+agent: editor
+passScore: 7
+cases:
+  - name: SRT đúng định dạng
+    task: >-
+      Việc của bạn: subtitles
+
+      VO: [{"text":"Ai bảo nấu phở là khó?","startS":0,"endS":2.6},{"text":"Chỉ
+      cần nước dùng trong và một chút kiên nhẫn.","startS":2.6,"endS":6}]
+    schema: subtitles
+    asserts:
+      - path: srt
+        matches: 1\r?\n00:00:00,000 --> 00:00:02,[0-9]{3}
+      - path: srt
+        includes:
+          - -->
+    rubric: SRT hợp lệ, dòng không quá 42 ký tự, mốc thời gian khớp VO.

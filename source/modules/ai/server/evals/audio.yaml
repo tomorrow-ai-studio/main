@@ -1,0 +1,19 @@
+agent: audio
+passScore: 7
+cases:
+  - name: voice khớp thời lượng
+    task: >-
+      Việc của bạn: voice
+
+      Kịch bản: [{"no":1,"durationS":3,"vo":"Ai bảo nấu phở là
+      khó?"},{"no":2,"durationS":5,"vo":"Chỉ cần nước dùng trong, bánh mềm và
+      một chút kiên nhẫn của mèo."}]
+
+      (Eval: không gọi tts_generate.)
+    schema: voice
+    asserts:
+      - path: lines
+        minItems: 2
+      - path: lines.0.durationS
+        max: 3.5
+    rubric: Giọng chọn hợp tone; câu đọc vừa thời lượng cảnh; giữ nguyên nghĩa.

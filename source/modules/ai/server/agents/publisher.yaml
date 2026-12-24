@@ -1,0 +1,13 @@
+id: publisher
+role: publisher
+model: anthropic/claude-haiku-5-5
+provider: anthropic
+tools: []
+limits:
+  maxSteps: 4
+  maxUsd: 0.3
+  timeoutS: 600
+prompt:
+  file: publisher.md
+  version: "2"
+jobContract: publisher.v1

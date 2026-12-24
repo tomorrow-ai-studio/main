@@ -1,0 +1,20 @@
+agent: scene
+passScore: 7
+cases:
+  - name: style có palette hợp lệ
+    task: |-
+      Dự án: Mèo đầu bếp
+      Brief: {"tone":"vui, ấm áp"}
+      Định dạng: {"ratio":"9:16"}
+      Việc của bạn: style
+      (Eval: không gọi image_generate, để referenceImages rỗng.)
+    schema: style
+    asserts:
+      - path: palette
+        minItems: 4
+      - path: palette
+        eachMatches: ^#[0-9a-fA-F]{6}$
+      - path: negative
+        minLength: 5
+    rubric: Phong cách nhất quán, cụ thể đủ để nhiều người vẽ ra giống nhau; bảng
+      màu ấm hợp tone.

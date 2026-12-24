@@ -1,0 +1,27 @@
+{
+  "name": "studio-source",
+  "private": true,
+  "type": "module",
+  "workspaces": [
+    "contracts",
+    "libs/*",
+    "modules/*/server",
+    "modules/*/web",
+    "platform/shell"
+  ],
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.check.json --noEmit",
+    "test": "vitest run",
+    "build:web": "npm run build -w @studio/ideas-web -w @studio/projects-web -w @studio/ai-web",
+    "db:generate": "npm run db:generate -w @studio/ideas-server -w @studio/projects-server -w @studio/ai-server"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "tsx": "^4.19.2",
+    "typescript": "^5.7.2",
+    "vitest": "^2.1.8"
+  },
+  "dependencies": {
+    "protobufjs": "^8.8.1"
+  }
+}

@@ -1,0 +1,55 @@
+agent: screenwriter
+passScore: 7
+cases:
+  - name: kịch bản 45s đúng thời lượng
+    task: >-
+      Dự án: Mèo đầu bếp
+
+      Brief: {"audience":"18-30 thích nấu ăn","goal":"giữ chân qua
+      3s","keyMessage":"Nấu phở không khó","hook":"Mèo hất nồi nước dùng bốc
+      khói lên trời","cta":"Theo dõi để xem tập sau","tone":"vui,
+      nhanh","mustAvoid":"dao cận cảnh"}
+
+      Định dạng:
+      {"ratio":"9:16","durationS":45,"platforms":["TikTok"],"languages":["vi"]}
+
+      Việc của bạn: script
+    schema: script
+    asserts:
+      - path: totalDurationS
+        between:
+          - 40
+          - 50
+      - sumOf: scenes.durationS
+        between:
+          - 40
+          - 50
+      - path: scenes
+        minItems: 6
+      - path: scenes.0.durationS
+        max: 3.5
+    rubric: Cảnh 1 là hook bằng hình; VO đọc được trong thời lượng từng cảnh; có
+      twist hoặc cao trào; cảnh cuối có CTA; không có dao cận cảnh.
+  - name: sửa theo phản hồi
+    task: >-
+      Dự án: Mèo đầu bếp
+
+      Brief: {"keyMessage":"Nấu phở không khó","hook":"Mèo hất nồi nước
+      dùng","cta":"Theo dõi","mustAvoid":""}
+
+      Định dạng:
+      {"ratio":"9:16","durationS":30,"platforms":["TikTok"],"languages":["vi"]}
+
+      Việc của bạn: script
+
+      Phản hồi của người duyệt, phải sửa theo: kết thúc mèo ăn phở cùng chó bạn
+      thân.
+    schema: script
+    asserts:
+      - path: totalDurationS
+        between:
+          - 27
+          - 33
+      - jsonIncludes:
+          - chó
+    rubric: Kết thúc có mèo ăn cùng chó; phần còn lại vẫn mạch lạc.

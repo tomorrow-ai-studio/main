@@ -1,0 +1,14 @@
+id: audio
+role: audio
+model: openai/gpt-5-mini
+provider: openai
+tools:
+  - read_artifact
+  - tts_generate
+limits:
+  maxSteps: 16
+  maxUsd: 1
+  timeoutS: 600
+prompt:
+  file: audio.md
+  version: "2"

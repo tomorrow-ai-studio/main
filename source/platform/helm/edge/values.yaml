@@ -1,0 +1,30 @@
+host: virture-studio.vodka.bid
+ingressClassName: cloudflare-tunnel
+shell:
+  repository: ghcr.io/tomorrow-ai-studio/studio-shell
+  tag: "0.1.0"
+# Thứ tự quan trọng: đường dẫn dài trước. Module không tự mở Ingress; mọi request đi qua oauth2-proxy.
+routes:
+  - { path: /ideas/api/, upstream: http://ideas-api/ideas/api/ }
+  - { path: /ideas/, upstream: http://ideas-web/ideas/ }
+  - { path: /projects/api/, upstream: http://projects-api/projects/api/ }
+  - { path: /projects/, upstream: http://projects-web/projects/ }
+  - { path: /ai/api/, upstream: http://ai-api/ai/api/ }
+  - { path: /ai/media/, upstream: http://ai-api/ai/media/ }
+  - { path: /ai/, upstream: http://ai-web/ai/ }
+  - { path: /, upstream: http://studio-shell/ }
+oauth2-proxy:
+  fullnameOverride: oauth2-proxy
+  podLabels: { app.kubernetes.io/part-of: studio-edge }
+  config:
+    existingSecret: oauth2-proxy   # client-id, client-secret, cookie-secret
+  extraArgs:
+    provider: github
+    email-domain: "*"
+    reverse-proxy: true
+    pass-user-headers: true
+    set-xauthrequest: true
+    skip-provider-button: true
+  alphaConfig:
+    enabled: true
+    existingConfig: oauth2-proxy-upstreams

@@ -1,0 +1,13 @@
+id: critic-alt
+role: critic
+model: anthropic/claude-sonnet-5-5
+provider: anthropic
+tools:
+  - read_artifact
+limits:
+  maxSteps: 6
+  maxUsd: 0.6
+  timeoutS: 600
+prompt:
+  file: critic-alt.md
+  version: "2"

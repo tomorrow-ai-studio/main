@@ -1,0 +1,22 @@
+{{- /* Tạo namespace Temporal cho từng module sau khi Temporal chạy */}}
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: temporal-namespaces
+  annotations:
+    helm.sh/hook: post-install,post-upgrade
+    helm.sh/hook-delete-policy: before-hook-creation,hook-succeeded
+spec:
+  backoffLimit: 10
+  template:
+    spec:
+      restartPolicy: OnFailure
+      containers:
+        - name: tctl
+          image: temporalio/admin-tools:1.25
+          command: ["sh", "-c"]
+          args:
+            - |
+              {{- range .Values.temporalNamespaces }}
+              temporal operator namespace describe {{ . }} --address temporal-frontend:7233 || temporal operator namespace create {{ . }} --retention 30d --address temporal-frontend:7233
+              {{- end }}

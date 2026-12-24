@@ -1,0 +1,15 @@
+id: cinematographer
+role: maker
+model: anthropic/claude-sonnet-5-5
+provider: anthropic
+tools:
+  - read_artifact
+  - render_remotion
+  - image_generate
+limits:
+  maxSteps: 40
+  maxUsd: 4
+  timeoutS: 1800
+prompt:
+  file: cinematographer.md
+  version: "2"

@@ -1,0 +1,42 @@
+// Dữ liệu mặc định khi DB trống: provider, model thật, model mặc định theo bước, công cụ render. Không ghi đè cấu hình đã sửa trên UI.
+import { TASK_KINDS } from "@studio/contracts";
+import { db } from "./deps";
+import { models, providers, renderTools, stepDefaults } from "./db/schema";
+import { CODE_ONLY } from "./domain/planner";
+
+export const PROVIDERS = [
+  { id: "anthropic", name: "Anthropic", kind: "anthropic", secretRef: "anthropic" },
+  { id: "openai", name: "OpenAI", kind: "openai", secretRef: "openai" },
+  { id: "gemini", name: "Google Gemini", kind: "gemini", secretRef: "gemini" },
+];
+
+// Giá USD / 1 triệu token (in/out) để ước chi phí; chi phí thật lấy từ LiteLLM.
+export const MODELS = [
+  { id: "anthropic/claude-opus-5-5", providerId: "anthropic", name: "Claude Opus 5.5", cap: "text", priceIn: 15, priceOut: 75 },
+  { id: "anthropic/claude-sonnet-5-5", providerId: "anthropic", name: "Claude Sonnet 5.5", cap: "text", priceIn: 3, priceOut: 15 },
+  { id: "anthropic/claude-haiku-5-5", providerId: "anthropic", name: "Claude Haiku 5.5", cap: "text", priceIn: 1, priceOut: 5 },
+  { id: "openai/gpt-5", providerId: "openai", name: "GPT-5", cap: "text", priceIn: 1.25, priceOut: 10 },
+  { id: "openai/gpt-5-mini", providerId: "openai", name: "GPT-5 mini", cap: "text", priceIn: 0.25, priceOut: 2 },
+  { id: "openai/gpt-image-1", providerId: "openai", name: "GPT Image 1", cap: "image", priceIn: null, priceOut: null },
+  { id: "openai/gpt-4o-mini-tts", providerId: "openai", name: "GPT-4o mini TTS", cap: "voice", priceIn: null, priceOut: null },
+  { id: "gemini/gemini-2.5-pro", providerId: "gemini", name: "Gemini 2.5 Pro", cap: "text", priceIn: 1.25, priceOut: 10 },
+  { id: "gemini/gemini-2.5-flash", providerId: "gemini", name: "Gemini 2.5 Flash", cap: "text", priceIn: 0.3, priceOut: 2.5 },
+] as const;
+
+const DEFAULT_MODEL: Record<string, string | null> = {
+  characters: "openai/gpt-image-1", scenes: "openai/gpt-image-1", style: "openai/gpt-image-1", storyboard: "openai/gpt-image-1",
+  voice: "openai/gpt-4o-mini-tts",
+};
+
+export async function seed() {
+  await db.insert(providers).values(PROVIDERS.map((p) => ({ ...p, enabled: true }))).onConflictDoNothing();
+  await db.insert(models).values(MODELS.map((m) => ({ ...m, enabled: true }))).onConflictDoNothing();
+  await db.insert(stepDefaults).values(TASK_KINDS.map((k) => ({
+    step: k, engine: (CODE_ONLY.includes(k) || k === "shots" ? "code" : "ai") as "ai" | "code",
+    model: DEFAULT_MODEL[k] ?? null, fallback: null, tool: CODE_ONLY.includes(k) || k === "shots" ? "remotion-k8s" : null,
+  }))).onConflictDoNothing();
+  await db.insert(renderTools).values({
+    id: "remotion-k8s", kind: "remotion", runtime: "k8s-job", concurrency: 2, cpu: "2", memory: "4Gi", gpu: 0, timeoutS: 1200,
+    allowedImports: ["@remotion/shapes", "@remotion/transitions", "@remotion/google-fonts"], enabled: true,
+  }).onConflictDoNothing();
+}

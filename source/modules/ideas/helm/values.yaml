@@ -1,0 +1,35 @@
+module: ideas
+image:
+  repository: ghcr.io/tomorrow-ai-studio/studio-ideas-server
+  tag: "0.1.0"
+web:
+  repository: ghcr.io/tomorrow-ai-studio/studio-ideas-web
+  tag: "0.1.0"
+processes:
+  api:
+    command: start:api
+    replicas: 1
+    port: 8080
+  worker:
+    command: start:worker
+    replicas: 1
+defaultResources:
+  requests: { cpu: 50m, memory: 128Mi }
+  limits: { memory: 512Mi }
+env:
+  NATS_URL: nats://nats:4222
+  TEMPORAL_ADDRESS: temporal-frontend:7233
+  S3_ENDPOINT: http://minio:9000
+  S3_BUCKET: ideas
+  LOG_LEVEL: info
+
+# Secret "ideas-env" (tạo bằng platform/scripts/create-secrets.sh hoặc Infisical) chứa khoá ngoài: YOUTUBE_API_KEY
+postgres:
+  instances: 1
+  # Ảnh "standard" của CNPG có sẵn pgvector
+  image: ghcr.io/cloudnative-pg/postgresql:17.5-standard-bookworm
+  storage: 5Gi
+  extensions: [vector]
+migrate:
+  enabled: true
+publicUrl: https://virture-studio.vodka.bid

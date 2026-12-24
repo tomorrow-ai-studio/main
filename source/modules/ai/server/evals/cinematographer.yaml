@@ -1,0 +1,19 @@
+agent: cinematographer
+passScore: 7
+cases:
+  - name: mã Remotion hợp lệ (không render)
+    task: "Việc của bạn: viết mã Remotion cho shot 1A: chữ 'PHỞ' bật lên giữa nền
+      cam, 2 giây, 1080x1920. Trả JSON { code } — không gọi tool."
+    schema: code_only
+    asserts:
+      - path: code
+        includes:
+          - export default
+          - useCurrentFrame
+      - path: code
+        excludes:
+          - process.
+          - fetch(
+          - require(
+    rubric: Mã TSX biên dịch được, chỉ import remotion/react, có chuyển động bằng
+      interpolate hoặc spring.

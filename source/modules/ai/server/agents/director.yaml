@@ -1,0 +1,14 @@
+id: director
+role: director
+model: anthropic/claude-opus-5-5
+provider: anthropic
+tools:
+  - read_artifact
+  - search_memory
+limits:
+  maxSteps: 10
+  maxUsd: 1.5
+  timeoutS: 600
+prompt:
+  file: director.md
+  version: "2"

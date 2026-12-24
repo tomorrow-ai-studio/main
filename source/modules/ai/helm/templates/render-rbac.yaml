@@ -1,0 +1,31 @@
+# ai-render được tạo/xem/xoá Job render trong cùng namespace
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata: { name: ai-render }
+rules:
+  - apiGroups: [batch]
+    resources: [jobs]
+    verbs: [create, get, list, watch, delete]
+  - apiGroups: [""]
+    resources: [pods, pods/log]
+    verbs: [get, list, watch]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata: { name: ai-render }
+subjects: [{ kind: ServiceAccount, name: ai }]
+roleRef: { kind: Role, name: ai-render, apiGroup: rbac.authorization.k8s.io }
+---
+# Pod render chạy mã do agent sinh: không ai gọi vào, chỉ được ra MinIO và DNS.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata: { name: ai-render-sandbox }
+spec:
+  podSelector: { matchLabels: { studio.render: sandbox } }
+  policyTypes: [Ingress, Egress]
+  ingress: []
+  egress:
+    - to: [{ podSelector: { matchLabels: { app: minio } } }]
+      ports: [{ port: 9000, protocol: TCP }]
+    - to: [{ namespaceSelector: {}, podSelector: { matchLabels: { k8s-app: kube-dns } } }]
+      ports: [{ port: 53, protocol: UDP }, { port: 53, protocol: TCP }]

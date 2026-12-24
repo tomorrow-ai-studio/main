@@ -1,0 +1,14 @@
+id: screenwriter
+role: writer
+model: anthropic/claude-sonnet-5-5
+provider: anthropic
+tools:
+  - read_artifact
+  - search_memory
+limits:
+  maxSteps: 8
+  maxUsd: 1
+  timeoutS: 600
+prompt:
+  file: screenwriter.md
+  version: "2"

@@ -1,0 +1,19 @@
+agent: publisher
+passScore: 7
+cases:
+  - name: gói đăng TikTok
+    task: 'Tham số: {"projectId":"p_1","title":"Mèo đầu bếp nấu
+      phở","brief":{"keyMessage":"Nấu phở không khó","cta":"Theo dõi để xem tập
+      sau"},"platforms":["TikTok"],"language":"vi"}'
+    schema: publisher
+    asserts:
+      - path: title
+        maxLength: 150
+      - path: hashtags
+        minItems: 3
+      - path: hashtags
+        eachMatches: ^#\S+$
+      - path: hookVariants
+        minItems: 3
+    rubric: Caption tự nhiên, đúng nội dung, CTA rõ; hashtag liên quan; 3 hook khác
+      nhau thật sự.

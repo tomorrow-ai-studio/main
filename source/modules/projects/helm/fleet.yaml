@@ -1,0 +1,7 @@
+defaultNamespace: virture-studio
+helm:
+  chart: ./
+  releaseName: scs-projects
+targetCustomizations:
+  - name: prod
+    clusterSelector: { matchLabels: { env: prod } }

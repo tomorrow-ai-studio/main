@@ -1,0 +1,14 @@
+id: storyboard
+role: designer
+model: anthropic/claude-sonnet-5-5
+provider: anthropic
+tools:
+  - read_artifact
+  - image_generate
+limits:
+  maxSteps: 20
+  maxUsd: 2.5
+  timeoutS: 600
+prompt:
+  file: storyboard.md
+  version: "2"

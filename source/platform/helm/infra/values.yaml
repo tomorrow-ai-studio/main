@@ -1,0 +1,57 @@
+# Ghim tag; đổi phiên bản qua PR. namespace: virture-studio
+# CNPG operator là thành phần toàn cluster: tắt nếu cluster đã có.
+cnpg:
+  enabled: true
+cloudnative-pg:
+  fullnameOverride: cnpg
+nats:
+  fullnameOverride: nats
+  config:
+    jetstream:
+      enabled: true
+      fileStore: { pvc: { size: 10Gi } }
+temporal:
+  enabled: true
+  fullnameOverride: temporal
+  server:
+    replicaCount: 1
+    config:
+      persistence:
+        default: { driver: sql, sql: { driver: postgres12, host: pg-temporal-rw, port: 5432, database: temporal, user: temporal, existingSecret: pg-temporal-app } }
+        visibility: { driver: sql, sql: { driver: postgres12, host: pg-temporal-rw, port: 5432, database: temporal_visibility, user: temporal, existingSecret: pg-temporal-app } }
+  cassandra: { enabled: false }
+  mysql: { enabled: false }
+  postgresql: { enabled: false }
+  elasticsearch: { enabled: false }
+  prometheus: { enabled: false }
+  grafana: { enabled: false }
+minio:
+  fullnameOverride: minio
+  mode: standalone
+  persistence: { size: 50Gi }
+  existingSecret: minio-root
+  # Mỗi module một bucket và một user chỉ được truy cập bucket của mình
+  buckets:
+    - { name: ideas, policy: none }
+    - { name: projects, policy: none }
+    - { name: ai, policy: none }
+  policies:
+    - name: ideas-rw
+      statements:
+        - resources: ["arn:aws:s3:::ideas", "arn:aws:s3:::ideas/*"]
+          actions: ["s3:*"]
+    - name: projects-rw
+      statements:
+        - resources: ["arn:aws:s3:::projects", "arn:aws:s3:::projects/*"]
+          actions: ["s3:*"]
+    - name: ai-rw
+      statements:
+        - resources: ["arn:aws:s3:::ai", "arn:aws:s3:::ai/*"]
+          actions: ["s3:*"]
+  # secret key lấy từ Secret <module>-env (create-secrets.sh)
+  users:
+    - { accessKey: ideas-svc, existingSecret: ideas-env, existingSecretKey: S3_SECRET_KEY, policy: ideas-rw }
+    - { accessKey: projects-svc, existingSecret: projects-env, existingSecretKey: S3_SECRET_KEY, policy: projects-rw }
+    - { accessKey: ai-svc, existingSecret: ai-env, existingSecretKey: S3_SECRET_KEY, policy: ai-rw }
+  resources: { requests: { memory: 512Mi } }
+temporalNamespaces: [ideas, projects, ai]

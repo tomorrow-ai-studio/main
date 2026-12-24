@@ -1,0 +1,6 @@
+dependencies:
+- name: scs-lib
+  repository: file://../../../platform/helm/scs-lib
+  version: 0.1.0
+digest: sha256:3e6de8d2b8eca5c2b13b713874bb8ff92b613231a594350d5e34f9f6a84d22f3
+generated: "2026-12-25T01:05:39.0425269+07:00"

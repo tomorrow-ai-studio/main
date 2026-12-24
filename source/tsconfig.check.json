@@ -1,0 +1,12 @@
+{
+  "extends": "./tsconfig.base.json",
+  "include": [
+    "contracts/src",
+    "libs/*/src",
+    "modules/*/server/src",
+    "modules/*/server/test",
+    "modules/*/web/src",
+    "libs/*/test",
+    "contracts/test"
+  ]
+}

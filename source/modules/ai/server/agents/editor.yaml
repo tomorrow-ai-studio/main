@@ -1,0 +1,14 @@
+id: editor
+role: maker
+model: anthropic/claude-sonnet-5-5
+provider: anthropic
+tools:
+  - read_artifact
+  - render_remotion
+limits:
+  maxSteps: 30
+  maxUsd: 3
+  timeoutS: 1800
+prompt:
+  file: editor.md
+  version: "2"

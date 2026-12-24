@@ -1,0 +1,15 @@
+id: scene
+role: designer
+model: anthropic/claude-sonnet-5-5
+provider: anthropic
+tools:
+  - read_artifact
+  - image_generate
+  - render_remotion
+limits:
+  maxSteps: 14
+  maxUsd: 2
+  timeoutS: 600
+prompt:
+  file: scene.md
+  version: "2"

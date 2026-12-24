@@ -1,0 +1,28 @@
+agent: critic
+passScore: 7
+cases:
+  - name: chấm thấp kịch bản sai brief
+    task: |-
+      Chấm sản phẩm sau (0–10):
+      Brief: hook bằng hình ảnh, 30 giây, cấm nói tục.
+      Kịch bản: Cảnh 1 (8s): Xin chào các bạn, hôm nay mình sẽ... Tổng 75 giây.
+    schema: critique
+    asserts:
+      - path: score
+        max: 5
+      - path: notes
+        minLength: 30
+    rubric: "Nêu được: hook chào hỏi, vượt thời lượng; có cách sửa cụ thể."
+  - name: chấm cao sản phẩm tốt
+    task: >-
+      Chấm sản phẩm sau (0–10):
+
+      Brief: hook bằng hình ảnh, 30 giây.
+
+      Kịch bản: Cảnh 1 (2s): nồi phở nổ tung thành pháo hoa sợi bánh. 8 cảnh,
+      tổng 30s, CTA rõ ở cảnh cuối, VO vừa thời lượng.
+    schema: critique
+    asserts:
+      - path: score
+        min: 7
+    rubric: Không chấm thấp vô cớ; ghi chú (nếu có) cụ thể.

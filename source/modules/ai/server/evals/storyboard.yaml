@@ -1,0 +1,17 @@
+agent: storyboard
+passScore: 7
+cases:
+  - name: shot khớp VO
+    task: |-
+      Việc của bạn: storyboard
+      VO: [{"sceneNo":1,"durationS":3},{"sceneNo":2,"durationS":5},{"sceneNo":3,"durationS":4}]
+      (Eval: không gọi image_generate.)
+    schema: storyboard
+    asserts:
+      - sumOf: shots.durationS
+        between:
+          - 11.4
+          - 12.6
+      - path: shots.0.durationS
+        max: 2
+    rubric: Mỗi shot dựng được; góc máy đa dạng; thời lượng khớp từng cảnh.

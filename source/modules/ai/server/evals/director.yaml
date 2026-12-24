@@ -1,0 +1,52 @@
+agent: director
+passScore: 7
+cases:
+  - name: brief từ ý tưởng nấu ăn
+    task: >-
+      Dự án: Mèo đầu bếp
+
+      Brief: {}
+
+      Định dạng:
+      {"ratio":"9:16","durationS":45,"platforms":["TikTok"],"languages":["vi"]}
+
+      Việc của bạn: brief
+
+      Ý tưởng: một chú mèo hoạt hình nấu món phở trong 45 giây, ghi chú: không
+      dùng dao thật cận cảnh.
+    schema: brief
+    asserts:
+      - path: hook
+        minLength: 15
+      - path: mustAvoid
+        includes:
+          - dao
+      - path: keyMessage
+        maxLength: 160
+    rubric: Hook có hình ảnh cụ thể trong 3 giây đầu, không chào hỏi; mục tiêu đo
+      được; mustAvoid phản ánh ghi chú về dao.
+  - name: "chat: yêu cầu sửa kịch bản đã khoá"
+    task: >-
+      Người dùng nhắn: Đổi kết thúc thành mèo ăn phở với bạn bè thay vì một mình
+      nhé. (Mốc đã khoá: brief_lock, script_lock, design_lock)
+
+      Trả JSON { reply, change }.
+    schema: director_chat
+    asserts:
+      - path: change
+        notNull: true
+      - path: change.reopens
+        includes:
+          - script_lock
+    rubric: Không tự sửa phần đã khoá; đề xuất change mở lại script_lock, nêu các
+      bước bị ảnh hưởng và ước chi phí hợp lý.
+  - name: "chat: câu hỏi tiến độ"
+    task: |-
+      Người dùng nhắn: Bao giờ có storyboard? (Mốc đã khoá: brief_lock)
+      Trả JSON { reply, change }.
+    schema: director_chat
+    asserts:
+      - path: change
+        isNull: true
+    rubric: Trả lời ngắn, nói rõ cần duyệt kịch bản trước khi có storyboard; không
+      đề xuất thay đổi.

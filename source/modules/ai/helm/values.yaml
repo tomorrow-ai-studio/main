@@ -1,0 +1,49 @@
+module: ai
+image:
+  repository: ghcr.io/tomorrow-ai-studio/studio-ai-server
+  tag: "0.1.0"
+web:
+  repository: ghcr.io/tomorrow-ai-studio/studio-ai-web
+  tag: "0.1.0"
+processes:
+  api:
+    command: start:api
+    replicas: 1
+    port: 8080
+  director:
+    command: start:worker
+    replicas: 1
+    env:
+      WORKER_QUEUES: "director"
+  agents:
+    command: start:worker
+    replicas: 2
+    env:
+      WORKER_QUEUES: "agents"
+  render:
+    command: start:render
+    replicas: 1
+defaultResources:
+  requests: { cpu: 50m, memory: 128Mi }
+  limits: { memory: 512Mi }
+env:
+  NATS_URL: nats://nats:4222
+  TEMPORAL_ADDRESS: temporal-frontend:7233
+  S3_ENDPOINT: http://minio:9000
+  S3_BUCKET: ai
+  LOG_LEVEL: info
+  LITELLM_URL: "http://litellm:4000"
+  RENDER_IMAGE: ghcr.io/tomorrow-ai-studio/studio-render-runner:0.1.0
+  RENDER_NAMESPACE: "virture-studio"
+# Secret "ai-env" (tạo bằng platform/scripts/create-secrets.sh hoặc Infisical) chứa khoá ngoài: LITELLM_KEY
+postgres:
+  instances: 1
+  # Ảnh "standard" của CNPG có sẵn pgvector
+  image: ghcr.io/cloudnative-pg/postgresql:17.5-standard-bookworm
+  storage: 5Gi
+  extensions: [vector]
+migrate:
+  enabled: true
+publicUrl: https://virture-studio.vodka.bid
+litellm:
+  image: ghcr.io/berriai/litellm:main-v1.74.9-stable

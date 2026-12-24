@@ -1,0 +1,18 @@
+{{- /* Ghi chú: oauth2-proxy alphaConfig đọc upstreams từ ConfigMap này (gắn qua values oauth2-proxy.alphaConfig.existingConfig). */}}
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: oauth2-proxy-upstreams
+data:
+  oauth2_proxy.yml: |
+    upstreamConfig:
+      upstreams:
+      {{- range $i, $r := .Values.routes }}
+        - id: r{{ $i }}
+          path: {{ $r.path }}
+          uri: {{ $r.upstream }}
+          passHostHeader: true
+      {{- end }}
+    injectRequestHeaders:
+      - name: X-Auth-Request-Email
+        values: [{ claim: email }]

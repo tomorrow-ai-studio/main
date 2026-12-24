@@ -1,0 +1,18 @@
+agent: character
+passScore: 7
+cases:
+  - name: nhân vật nhất quán
+    task: |-
+      Dự án: Mèo đầu bếp
+      Việc của bạn: characters
+      Kịch bản: mèo đầu bếp Miu và chó Lu bạn thân xuất hiện ở 5 cảnh.
+      Style: 3D hoạt hình mềm, ánh sáng ấm.
+      (Eval: không gọi image_generate.)
+    schema: characters
+    asserts:
+      - path: items
+        minItems: 2
+      - path: items.0.consistencyPrompt
+        minLength: 60
+    rubric: Mỗi consistencyPrompt đủ cụ thể (màu, trang phục, phụ kiện) để vẽ lại
+      giống nhau; không giống nhân vật có bản quyền.

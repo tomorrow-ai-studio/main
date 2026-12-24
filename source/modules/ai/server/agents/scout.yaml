@@ -1,0 +1,13 @@
+id: scout
+role: scout
+model: gemini/gemini-2.5-flash
+provider: gemini
+tools: []
+limits:
+  maxSteps: 4
+  maxUsd: 0.5
+  timeoutS: 600
+prompt:
+  file: scout.md
+  version: "2"
+jobContract: scout.v1

@@ -1,0 +1,5 @@
+apiVersion: v2
+name: scs-lib
+description: Mẫu dùng chung cho một Self-Contained System (Deployment, Service, CNPG, migrate, NetworkPolicy)
+type: library
+version: 0.1.0

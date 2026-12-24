@@ -1,0 +1,22 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata: { name: studio-shell }
+spec:
+  replicas: 1
+  selector: { matchLabels: { app: studio-shell } }
+  template:
+    metadata: { labels: { app: studio-shell, app.kubernetes.io/part-of: studio-edge } }
+    spec:
+      containers:
+        - name: shell
+          image: "{{ .Values.shell.repository }}:{{ .Values.shell.tag }}"
+          ports: [{ name: http, containerPort: 8080 }]
+          readinessProbe: { httpGet: { path: /healthz, port: http } }
+          resources: { requests: { cpu: 5m, memory: 16Mi }, limits: { memory: 64Mi } }
+---
+apiVersion: v1
+kind: Service
+metadata: { name: studio-shell }
+spec:
+  selector: { app: studio-shell }
+  ports: [{ name: http, port: 80, targetPort: http }]
