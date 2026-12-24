@@ -2,7 +2,7 @@
 name: studio-images
 on:
   push:
-    branches: [master]
+    branches: [master, studio-ui-project-redesign]
     paths: ["source/**"]
   workflow_dispatch:
 permissions: { contents: read, packages: write }
