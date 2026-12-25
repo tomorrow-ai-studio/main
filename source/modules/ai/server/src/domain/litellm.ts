@@ -29,7 +29,7 @@ export function litellmConfig(providers: ProviderRow[], models: ModelRow[]) {
 
 /**
  * Đổi model gốc sang model tương đương trên OpenRouter (khi chỉ có key OpenRouter).
- * anthropic/claude-sonnet-5-5 -> openrouter/anthropic/claude-sonnet-5.5; openai/gpt-5 -> openrouter/openai/gpt-5;
+ * anthropic/claude-sonnet-5-5 -> openrouter/anthropic/claude-sonnet-5.5; openai/gpt-5.5 -> openrouter/openai/gpt-5.5;
  * gemini/gemini-2.5-flash -> openrouter/google/gemini-2.5-flash. Model đã là openrouter/... giữ nguyên.
  */
 export function viaOpenRouter(model: string): string {

@@ -14,7 +14,7 @@ export const config = loadConfig({
   RENDER_NAMESPACE: z.string().default("virture-studio"),
   RENDER_IMAGE: z.string().default("ghcr.io/tomorrow-ai-studio/studio-render-runner:0.1.0"),
   /** Model tạo ảnh mặc định (qua LiteLLM /v1/images/generations) */
-  IMAGE_MODEL: z.string().default("openai/gpt-image-1"),
+  IMAGE_MODEL: z.string().default("openai/gpt-image-2"),
   /** Model đọc lời (qua LiteLLM /v1/audio/speech) */
   TTS_MODEL: z.string().default("openai/gpt-4o-mini-tts"),
   /** Tên ConfigMap/Secret LiteLLM mà ai-api ghi */
