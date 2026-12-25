@@ -42,7 +42,7 @@ spec:
             - name: DATABASE_URL
               value: "$(PG_URI)?schema=litellm"
           readinessProbe: { httpGet: { path: /health/readiness, port: http }, periodSeconds: 15 }
-          resources: { requests: { cpu: 50m, memory: 256Mi }, limits: { memory: 1Gi } }
+          resources: { requests: { cpu: 100m, memory: 512Mi }, limits: { memory: 2Gi } }  # bản 1.83 bị OOMKilled với 1Gi lúc khởi động
           volumeMounts: [{ name: config, mountPath: /etc/litellm }]
       volumes:
         - name: config
