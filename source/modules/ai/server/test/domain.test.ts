@@ -106,3 +106,15 @@ describe("render", () => {
     expect(pickTool(tools, "ffmpeg", {})).toBeUndefined();
   });
 });
+
+describe("catalog", () => {
+  it("model retired không còn trong MODELS, model thay thế phải có trong MODELS", async () => {
+    const { MODELS, RETIRED_MODELS } = await import("../src/domain/catalog");
+    const ids = new Set(MODELS.map((m) => m.id));
+    for (const [old, next] of Object.entries(RETIRED_MODELS)) {
+      expect(ids.has(old as never)).toBe(false);
+      expect(next).not.toBe(old);
+      if (next) expect(ids.has(next as never)).toBe(true);
+    }
+  });
+});
