@@ -8,6 +8,9 @@ export const MODELS = [
   { id: "openai/gpt-5.4-mini", providerId: "openai", name: "GPT-5.4 mini", cap: "text", priceIn: 0.75, priceOut: 4.5 },
   { id: "openai/gpt-5.5", providerId: "openai", name: "GPT-5.5", cap: "text", priceIn: 5, priceOut: 30 },
   { id: "openai/gpt-image-2", providerId: "openai", name: "GPT Image 2", cap: "image", priceIn: null, priceOut: null },
+  // Ảnh Gemini qua OpenRouter (gói free của Gemini không có hạn mức ảnh). Khoảng 0,07 / 0,03 USD mỗi ảnh.
+  { id: "openrouter/google/gemini-3.1-flash-image", providerId: "openrouter", name: "Gemini 3.1 Flash Image (OpenRouter)", cap: "image", priceIn: null, priceOut: null },
+  { id: "openrouter/google/gemini-3.1-flash-lite-image", providerId: "openrouter", name: "Gemini 3.1 Flash Lite Image (OpenRouter)", cap: "image", priceIn: null, priceOut: null },
   { id: "openai/gpt-4o-mini-tts", providerId: "openai", name: "GPT-4o mini TTS", cap: "voice", priceIn: null, priceOut: null },
   // Flash trước Pro: nút Test của provider gọi model text đầu tiên đang bật (rẻ hơn).
   { id: "gemini/gemini-3.8-flash", providerId: "gemini", name: "Gemini 3.8 Flash", cap: "text", priceIn: 0.825, priceOut: 4.125 },

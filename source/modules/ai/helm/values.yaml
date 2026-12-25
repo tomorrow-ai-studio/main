@@ -48,5 +48,5 @@ migrate:
   enabled: true
 publicUrl: https://virture-studio.vodka.bid
 litellm:
-  image: ghcr.io/berriai/litellm:main-v1.74.9-stable
+  image: ghcr.io/berriai/litellm:main-v1.83.14-stable  # >= 1.77: trả message.images cho model ảnh dạng chat
 imagePullSecrets: [{ name: ghcr-pull }]

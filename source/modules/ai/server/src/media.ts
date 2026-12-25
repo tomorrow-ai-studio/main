@@ -5,6 +5,7 @@ import { and, eq, sql } from "drizzle-orm";
 import { config } from "./config";
 import { db, storage } from "./deps";
 import { artifacts } from "./db/schema";
+import { EXT, imageApi, parseDataUri } from "./domain/image";
 
 export const mediaPath = (artifactId: string) => `/ai/media/${artifactId}`;
 
@@ -29,23 +30,34 @@ export async function nextVersion(projectId: string, taskKind: string) {
   return (v?.n ?? 0) + 1;
 }
 
-/** Tạo ảnh qua LiteLLM (OpenAI-compatible /v1/images/generations, trả b64_json). */
+/** Tạo ảnh qua LiteLLM. Model OpenAI dùng /v1/images/generations; model Gemini (chat có đầu ra ảnh) dùng chat completions. */
 export async function generateImage(opts: { prompt: string; ratio?: string; model?: string; virtualKey: string; projectId: string; taskKind: string }) {
-  const res = await fetch(`${config.LITELLM_URL}/v1/images/generations`, {
+  const model = opts.model ?? config.IMAGE_MODEL;
+  const ratio = opts.ratio ?? "9:16";
+  const meta = { user: opts.virtualKey, metadata: { tags: [opts.virtualKey, `task:${opts.taskKind}`] } };
+  const chatApi = imageApi(model) === "chat";
+  const res = await fetch(`${config.LITELLM_URL}/v1/${chatApi ? "chat/completions" : "images/generations"}`, {
     method: "POST",
     headers: { "content-type": "application/json", authorization: `Bearer ${config.LITELLM_KEY}` },
-    body: JSON.stringify({
-      model: opts.model ?? config.IMAGE_MODEL, prompt: opts.prompt, n: 1, size: SIZES[opts.ratio ?? "9:16"] ?? "1024x1024",
-      user: opts.virtualKey, metadata: { tags: [opts.virtualKey, `task:${opts.taskKind}`] },
-    }),
+    body: JSON.stringify(chatApi
+      ? { model, messages: [{ role: "user", content: opts.prompt }], modalities: ["image", "text"], image_config: { aspect_ratio: ratio }, ...meta }
+      : { model, prompt: opts.prompt, n: 1, size: SIZES[ratio] ?? "1024x1024", ...meta }),
   });
   if (!res.ok) throw new Error(`tạo ảnh lỗi ${res.status}: ${(await res.text()).slice(0, 300)}`);
-  const body = (await res.json()) as { data: { b64_json?: string; url?: string }[] };
-  const d = body.data[0];
-  if (!d) throw new Error("provider không trả ảnh");
-  const buf = d.b64_json ? Buffer.from(d.b64_json, "base64") : Buffer.from(await (await fetch(d.url!)).arrayBuffer());
+  let buf: Buffer; let mime = "image/png";
+  if (chatApi) {
+    const body = (await res.json()) as { choices: { message: { content?: string | null; images?: { image_url: { url: string } }[] } }[] };
+    const url = body.choices[0]?.message.images?.[0]?.image_url.url;
+    if (!url) throw new Error(`model không trả ảnh: ${(body.choices[0]?.message.content ?? "").slice(0, 200)}`);
+    ({ data: buf, mime } = parseDataUri(url));
+  } else {
+    const body = (await res.json()) as { data: { b64_json?: string; url?: string }[] };
+    const d = body.data[0];
+    if (!d) throw new Error("provider không trả ảnh");
+    buf = d.b64_json ? Buffer.from(d.b64_json, "base64") : Buffer.from(await (await fetch(d.url!)).arrayBuffer());
+  }
   const cost = Number(res.headers.get("x-litellm-response-cost") ?? 0) || 0;
-  const saved = await saveArtifact({ projectId: opts.projectId, taskKind: opts.taskKind, kind: "image", body: buf, contentType: "image/png", ext: "png", meta: { prompt: opts.prompt } });
+  const saved = await saveArtifact({ projectId: opts.projectId, taskKind: opts.taskKind, kind: "image", body: buf, contentType: mime, ext: EXT[mime] ?? "png", meta: { prompt: opts.prompt, model } });
   return { ...saved, costUsd: cost };
 }
 

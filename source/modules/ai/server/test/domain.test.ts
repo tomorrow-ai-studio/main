@@ -118,3 +118,18 @@ describe("catalog", () => {
     }
   });
 });
+
+describe("image", () => {
+  it("chọn API theo model", async () => {
+    const { imageApi } = await import("../src/domain/image");
+    expect(imageApi("openai/gpt-image-2")).toBe("images");
+    expect(imageApi("openrouter/google/gemini-3.1-flash-image")).toBe("chat");
+  });
+  it("tách data URI", async () => {
+    const { parseDataUri } = await import("../src/domain/image");
+    const r = parseDataUri(`data:image/jpeg;base64,${Buffer.from("abc").toString("base64")}`);
+    expect(r.mime).toBe("image/jpeg");
+    expect(r.data.toString()).toBe("abc");
+    expect(() => parseDataUri("https://x/y.png")).toThrow();
+  });
+});
