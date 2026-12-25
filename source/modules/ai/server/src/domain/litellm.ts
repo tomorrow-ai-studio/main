@@ -20,7 +20,9 @@ export function litellmConfig(providers: ProviderRow[], models: ModelRow[]) {
   });
   return stringify({
     model_list,
-    litellm_settings: { drop_params: true, success_callback: ["prometheus"] },
+    // Không bật callback "prometheus": bản litellm OSS đang dùng lỗi PrometheusLogger.litellm_requests_metric
+    // (tính năng này thuộc bản enterprise). Chi phí đã lấy từ header x-litellm-response-cost.
+    litellm_settings: { drop_params: true },
     general_settings: { master_key: "os.environ/LITELLM_MASTER_KEY", database_url: "os.environ/DATABASE_URL" },
   });
 }
